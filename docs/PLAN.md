@@ -2,13 +2,14 @@
 
 Original plan, 28 December 2026. "Lyra" is a working name, taken from the dog.
 
-> **Status: version 2.4 is built** (what changed: [2.1](plan-2.1.md), [2.2](plan-2.2.md)). The app is in [the main folder](..) and the files to share are in [the releases](https://github.com/iustinian72/lyra/releases). This plan describes the first idea. What the app is now:
+> **Status: version 2.5 is built** (what changed: [2.1](plan-2.1.md), [2.2](plan-2.2.md), [2.5, sound](plan-2.5.md)). The app is in [the main folder](..) and the files to share are in [the releases](https://github.com/iustinian72/lyra/releases). This plan describes the first idea. What the app is now:
 >
 > - **The main job:** many videos in at once, parts cut out of all of them on one zoomable band, a quality offer before every save, saved to the Desktop or anywhere else.
 > - **No practical limit on videos:** up to 1000 at once, more in steps. Films with over 40 pieces are saved in batches of 12, so memory stays flat.
 > - **Base:** its own small Electron program. It follows LosslessCut's way of running FFmpeg and uses the same FFmpeg build, so it keeps the same licence, GPL-2.0.
 > - **Look:** square and neutral, dark mode, larger text on request. Lyra is a one-colour pixel mascot, drawn from a photo of the real dog, with 17 animated poses and an album of eight pixel pictures (painted by `app/scripts/make-photos.js`).
-> - **Features:** 22 tools in five groups, a film from photos, 87 help answers, an 81-page guide with step-by-step guiding and a recorded Romanian voice.
+> - **Features:** 25 tools in five groups, a film from photos, 102 help answers, an 89-page guide with step-by-step guiding and a recorded Romanian voice.
+> - **Sound:** Lyra listens to every film and repairs its own noise, wind, hum, clicks or distortion. Volume by film, by place or by tone, music that makes room for speech, extra sounds and several voice recordings. The preview plays the repaired sound.
 > - **Text size:** 17 to 18 px minimum instead of 20, so everything fits on a small laptop. One button makes everything up to 30% larger.
 > - **Not done:** testing with older people (sections 10 and 11; the sheet for it is [Fisa-de-test-Lyra.pdf](Fisa-de-test-Lyra.pdf)) and a signed installer (section 12). Both need you.
 

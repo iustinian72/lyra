@@ -1,7 +1,7 @@
 // Everything that talks to FFmpeg. How processes are tracked, timed out, stopped and measured follows
 // LosslessCut (https://github.com/mifi/lossless-cut, (c) Mikael Finstad, GPL-2.0-only), src/main/ffmpeg.ts and progress.ts.
 const { spawn } = require('node:child_process'), fs = require('node:fs'), fsp = fs.promises, os = require('node:os'), path = require('node:path'), crypto = require('node:crypto');
-const Model = require('../ui/model.js');
+const Model = require('../ui/model.js'), Ear = require('./ear.js');
 
 let bin = path.join(__dirname, '..', 'ffmpeg');
 const running = new Set(), SLOW = 180000; // a tired computer may need minutes just to start a program
@@ -41,7 +41,7 @@ async function probe(file, signal, { photos = false } = {}) {
   let dur = num(d.format.duration) || Math.max(num(v?.duration), num(a?.duration));
   if (!dur) { let last = 0; await ffmpeg(['-v', 'error', '-i', file, '-map', '0:V?', '-map', '0:a?', '-c', 'copy', '-progress', 'pipe:1', '-f', 'null', '-'], { signal, onLine: l => { const m = /^out_time_us=(\d+)/.exec(l); if (m) last = m[1] / 1e6; } }).catch(e => { if (e.code === 'cancel') throw e; }); dur = last; }
   if (dur < .3) throw new LyraError(v && !a && dur < .1 ? 'photo' : 'damaged', 'duration ' + dur);
-  const info = { id: file, name: path.basename(file, path.extname(file)), ext: path.extname(file).slice(1).toLowerCase(), dur, kind: v ? 'video' : 'audio', hasAudio: !!a, size: st.size, mtime: st.mtimeMs, format: fmt, acodec: a?.codec_name, w: 0, h: 0 };
+  const info = { id: file, name: path.basename(file, path.extname(file)), ext: path.extname(file).slice(1).toLowerCase(), dur, kind: v ? 'video' : 'audio', hasAudio: !!a, size: st.size, mtime: st.mtimeMs, format: fmt, acodec: a?.codec_name, ch: a?.channels || 2, w: 0, h: 0 };
   if (v) {
     const turn = Math.round(num(v.side_data_list?.find(s => s.rotation != null)?.rotation ?? v.tags?.rotate)), sar = ratio(v.sample_aspect_ratio) || 1; let w = v.width * sar, h = v.height; if (Math.abs(turn) % 180 === 90) [w, h] = [h, w];
     let fps = ratio(v.avg_frame_rate) || ratio(v.r_frame_rate) || 30; if (fps > 60.5) fps = 60; if (fps < 5) fps = 25;
@@ -84,7 +84,7 @@ async function thumbs(i, count, onThumb, signal) {
 async function peaks(i, count, signal) {
   const RATE = 8000, step = Math.max(1, Math.floor(i.dur * RATE / count)), out = new Array(count).fill(0); let at = 0, odd = null;
   await ffmpeg(['-v', 'error', '-i', i.id, '-map', '0:a:0', '-ac', '1', '-ar', String(RATE), '-f', 's16le', '-'], { signal, onData: d => { if (odd) { d = Buffer.concat([odd, d]); odd = null; } const n = d.length >> 1; for (let k = 0; k < n; k++, at++) { const b = Math.min(count - 1, Math.floor(at / step)), x = Math.abs(d.readInt16LE(k * 2)); if (x > out[b]) out[b] = x; } if (d.length & 1) odd = Buffer.from(d.subarray(d.length - 1)); } });
-  const top = Math.max(1, ...out); return out.map(x => +(x / top).toFixed(3));
+  const top = Math.max(1, ...out); return Object.assign(out.map(x => +(x / top).toFixed(3)), { top: top / 32768 });
 }
 
 /* ---------- what could be better about this film? ---------- */
@@ -98,11 +98,17 @@ function judge({ d, w, h }) {
   for (let y = 0; y < h; y += 2) for (let x = 0; x + 5 < w; x++) { const a = Math.abs(at(x + 1, y) - at(x, y)); if (a < 24) { if (x % 8 === 7) { grid += a; gn++; } else { rest += a; rn++; } } if (x % 5 === 0 && x + 13 < w) { const f = Math.abs(at(x + 12, y) - at(x, y)); if (f > 40) { let m = 0; for (let k = 0; k < 12; k++) m = Math.max(m, Math.abs(at(x + k + 1, y) - at(x + k, y))); near.push(Math.min(1, m / f)); } } }
   return { grain: pick(rough, .25), blocks: rest / rn > .15 ? (grid / gn) / (rest / rn) : 1, sharp: near.length > 120 ? pick(near, .5) : null };
 }
-async function loudness(i, t) { let s = 0, n = 0; await ffmpeg(['-v', 'error', '-ss', t.toFixed(2), '-t', '6', '-i', i.id, '-map', '0:a:0', '-ac', '1', '-ar', '8000', '-f', 's16le', '-'], { timeout: SLOW, onData: d => { for (let k = 0; k + 1 < d.length; k += 2) { const x = d.readInt16LE(k) / 32768; s += x * x; n++; } } }); return n && s ? 10 * Math.log10(s / n) : null; }
+// Listens to a file in up to five places. The answer is small and can be kept with the work.
+async function hear(i, signal) {
+  if (!i.hasAudio) return null; const n = i.dur <= 45 ? 1 : 5, len = n === 1 ? i.dur : 8, parts = [];
+  for (let k = 0; k < n; k++) { const { out } = await ffmpeg(['-v', 'error', ...(n > 1 ? ['-ss', (i.dur * (k + .5) / n - len / 2).toFixed(2)] : []), '-t', String(len), '-i', i.id, '-map', '0:a:0', '-af', wide(i), '-ar', String(Ear.RATE), '-f', 's16le', '-'], { collect: true, timeout: SLOW, signal }); const c = out.length >> 2, l = new Float32Array(c), r = new Float32Array(c); for (let x = 0; x < c; x++) { l[x] = out.readInt16LE(x * 4) / 32768; r[x] = out.readInt16LE(x * 4 + 2) / 32768; } if (c) parts.push({ l, r }); }
+  return Ear.hear(parts);
+}
 async function check(job) {
-  const list = Model.segs(job.file, job.media, job.edits), T = Model.length(list), seen = [], loud = [], n = Math.min(8, Math.max(3, list.length)), mid = (l, f) => { const v = l.map(f).filter(x => x != null).sort((a, b) => a - b); return v.length ? v[Math.floor(v.length / 2)] : null; };
-  for (let k = 0; k < n; k++) { const at = Model.locate(list, (k + .5) / n * T), m = job.media[at.id]; if (m.kind === 'video') { const g = judge(await grey(m, Math.max(0, Math.min(at.t, m.dur - .1)))); if (g) seen.push(g); } if (m.hasAudio && k < 5) { const l = await loudness(m, Math.max(0, Math.min(at.t, m.dur - 1))); if (l != null) loud.push({ l }); } }
-  const grain = mid(seen, x => x.grain), blocks = mid(seen, x => x.blocks), sharp = mid(seen, x => x.sharp), l = mid(loud, x => x.l); return { grain, blocks, sharp, loud: l, advice: { denoise: grain != null && grain > 2.6, blocks: blocks != null && blocks > 1.3, sharp: sharp != null && sharp < .26, sound: l != null && l < -31 } };
+  const list = Model.segs(job.file, job.media, job.edits), T = Model.length(list), seen = [], ears = {}, n = Math.min(8, Math.max(3, list.length)), mid = (l, f) => { const v = l.map(f).filter(x => x != null).sort((a, b) => a - b); return v.length ? v[Math.floor(v.length / 2)] : null; };
+  for (let k = 0; k < n; k++) { const at = Model.locate(list, (k + .5) / n * T), m = job.media[at.id]; if (m.kind === 'video') { const g = judge(await grey(m, Math.max(0, Math.min(at.t, m.dur - .1)))); if (g) seen.push(g); } }
+  const grain = mid(seen, x => x.grain), blocks = mid(seen, x => x.blocks), sharp = mid(seen, x => x.sharp); for (const id of [...new Set(list.map(s => s.id))].filter(x => job.media[x].hasAudio).slice(0, 12)) ears[id] = await hear(job.media[id]); const fix = Model.advise(Object.values(ears));
+  return { grain, blocks, sharp, ears, fix, advice: { denoise: grain != null && grain > 2.6, blocks: blocks != null && blocks > 1.3, sharp: sharp != null && sharp < .26, sound: !Model.last(job.edits, 'better') && Object.values(fix).some(Boolean) } };
 }
 // The same moment twice: as it is, and with the improvements. Both go through the real export.
 async function compare(job, dir) { await fsp.mkdir(dir, { recursive: true }); const out = []; for (const improve of [{}, job.improve]) { const f = path.join(dir, crypto.randomUUID() + '.jpg'), script = f + '.txt', c = command({ ...job, kind: 'photo', improve }, f); try { await fsp.writeFile(script, c.graph); await ffmpeg(['-v', 'error', ...c.input, '-/filter_complex', script, ...c.args], { timeout: SLOW }); } finally { await fsp.rm(script, { force: true }); } out.push(f); } return out; }
@@ -112,16 +118,38 @@ async function silences(i, min = 1) {
   if (!v.length) return []; const top = [...v].sort((a, b) => a - b)[Math.floor(v.length * .9)], limit = Math.max(-62, Math.min(-28, top - 22)), out = []; let from = null; for (let k = 0; k <= v.length; k++) { const quiet = k < v.length && v[k] < limit; if (quiet && from == null) from = k; if (!quiet && from != null) { const a = from * W / RATE, b = k * W / RATE; if (b - a >= min) out.push({ a: a < .06 ? 0 : a + .15, b: b > i.dur - .1 ? i.dur : b - .15 }); from = null; } } return out;
 }
 // A few seconds of the finished sound, to hear changes the preview cannot play live.
-async function listen(job, file) { const script = file + '.txt', c = command({ ...job, kind: 'audio' }, file); try { await fsp.mkdir(path.dirname(file), { recursive: true }); await fsp.writeFile(script, c.graph); await ffmpeg(['-v', 'error', ...c.input, '-/filter_complex', script, ...c.args]); return file; } finally { await fsp.rm(script, { force: true }); } }
+async function listen(job, file) { const script = file + '.txt', c = command({ kind: 'audio', ...job }, file); try { await fsp.mkdir(path.dirname(file), { recursive: true }); await fsp.writeFile(script, c.graph); await ffmpeg(['-v', 'error', ...c.input, '-/filter_complex', script, ...c.args]); return file; } finally { await fsp.rm(script, { force: true }); } }
+
+// The whole sound of one file, repaired, for the preview: it plays in place of the original.
+// how: { fix: from Model.fixFile, clear, even, pitch }
+async function earCopy(i, how, dir, signal) {
+  await fsp.mkdir(dir, { recursive: true }); const key = crypto.createHash('sha1').update(JSON.stringify([i.id, i.size, i.mtime, how, 2])).digest('hex'), out = path.join(dir, key + '.m4a'), tmp = out.replace('.m4a', '.part.m4a'); try { await fsp.access(out); const now = new Date(); await fsp.utimes(out, now, now); return out; } catch {}
+  if ((how.fix?.noise && !how.fix.bn) || how.fix?.hum) { const e = await hear(i, signal); if (e) how = { ...how, fix: { ...how.fix, nf: how.fix.nf ?? e.nf, bn: how.fix.bn || e.bn, hum: how.fix.hum && (e.hum || how.fix.hum) } }; }
+  const d = how.fix?.shift || 0, af = [`aresample=${Ear.RATE}:async=1:first_pts=0`, wide(i), ...Ear.first(how.fix), ...Ear.later(how), ...Ear.pitch(how.pitch || 1), d > 0 ? `adelay=${Math.round(d * 1000)}:all=1` : d < 0 && `atrim=start=${-d},asetpts=PTS-STARTPTS`, 'alimiter=limit=0.95:level=false:latency=1'].filter(Boolean).join(',');
+  try { await ffmpeg(['-v', 'error', '-i', i.id, '-map', '0:a:0', '-af', af, '-c:a', 'aac', '-b:a', '192k', '-map_metadata', '-1', '-movflags', '+faststart', tmp], { signal }); await fsp.rename(tmp, out); return out; } catch (e) { await fsp.rm(tmp, { force: true }); throw e; }
+}
+// Files whose noise nobody has measured yet (Lyra listens to a few of many) are measured before they are repaired.
+async function withEars(job, signal) {
+  const list = job.edits.filter(e => e.k === 'better').concat(job.improve?.sound || []), add = {}; for (const e of list) if (e.noise || e.clean || e.hum || e.side) for (const id of new Set(pieces(job).map(s => s.id))) if (job.media[id].hasAudio && !e.ear?.[id] && !add[id]) add[id] = await hear(job.media[id], signal).catch(x => { if (x.code === 'cancel') throw x; return null; }) || {};
+  if (!Object.keys(add).length) return job; const full = e => ({ ...e, ear: { ...add, ...e.ear } }); return { ...job, edits: job.edits.map(e => e.k === 'better' ? full(e) : e), improve: job.improve?.sound ? { ...job.improve, sound: full(job.improve.sound) } : job.improve };
+}
+// A few seconds before and after a change of sound, with the shape of both, so they can be heard and seen side by side.
+async function twin(job, dir) {
+  const make = async edits => { const f = path.join(dir, crypto.randomUUID() + '.wav'); await listen({ ...job, kind: 'wav', edits }, f); return f; }, files = await Promise.all([job.before, job.edits].map(make)), waves = await Promise.all(files.map(f => shape(f, 150)));
+  const top = Math.max(1e-4, ...waves.flat()); return { files, waves: waves.map(w => w.map(x => +Math.sqrt(x / top).toFixed(3))) };
+}
+async function shape(file, count) { const { out } = await ffmpeg(['-v', 'error', '-i', file, '-ac', '1', '-ar', '8000', '-f', 's16le', '-'], { collect: true }), n = out.length >> 1, v = new Array(count).fill(0), c = new Array(count).fill(0); for (let k = 0; k < n; k++) { const b = Math.min(count - 1, Math.floor(k / n * count)), x = out.readInt16LE(k * 2) / 32768; v[b] += x * x; c[b]++; } return v.map((x, k) => Math.sqrt(x / Math.max(1, c[k]))); }
+// A recorded voice without the noise of the room, at a good level.
+async function cleanVoice(i, out) { const ear = await hear(i), af = [`aresample=${Ear.RATE}:async=1:first_pts=0`, wide(i), 'highpass=f=80', ...Ear.first(Model.fixFile({ noise: 2, hum: !!ear?.hum, side: !!ear?.side, ear: { v: ear || {} } }, 'v')), 'acompressor=threshold=-26dB:ratio=3:attack=6:release=180', ear?.loud != null && `volume=${Math.min(20, Math.max(-6, -17 - ear.loud)).toFixed(1)}dB`, 'alimiter=limit=0.9:level=false:latency=1'].filter(Boolean).join(','); await ffmpeg(['-v', 'error', '-i', i.id, '-map', '0:a:0', '-af', af, '-c:a', 'flac', out]); return out; }
 
 /* ---------- progress ---------- */
 function follow(total, onProgress) { const t0 = Date.now(); let last = 0; return l => { const m = /^out_time_us=(\d+)/.exec(l); if (!m || !total) return; const p = Math.min(1, m[1] / 1e6 / total); if (p < last) return; last = p; const s = (Date.now() - t0) / 1000; onProgress?.(p, p > .02 && s > 1.5 ? s / p * (1 - p) : null); }; }
 async function lightCopy(i, dir, onProgress, signal) {
   await fsp.mkdir(dir, { recursive: true }); if (i.kind === 'photo') return photoCopy(i, dir);
-  const key = crypto.createHash('sha1').update(`${i.id}|${i.size}|${i.mtime}|3`).digest('hex'), out = path.join(dir, key + (i.kind === 'video' ? '.mp4' : '.m4a')), tmp = out.replace(/(\.\w+)$/, '.part$1');
+  const key = crypto.createHash('sha1').update(`${i.id}|${i.size}|${i.mtime}|4`).digest('hex'), out = path.join(dir, key + (i.kind === 'video' ? '.mp4' : '.m4a')), tmp = out.replace(/(\.\w+)$/, '.part$1');
   try { await fsp.access(out); const now = new Date(); await fsp.utimes(out, now, now); return out; } catch {}
   const k = Math.min(1, 1280 / Math.max(i.w, i.h), 720 / Math.min(i.w, i.h) || 1), vf = [i.interlaced && 'bwdif=deint=interlaced', resize(i, even(i.w * k), even(i.h * k)), 'format=yuv420p', `fps=${rate(Math.min(i.fps || 30, 30))}:start_time=0`].filter(Boolean).join(',');
-  try { await ffmpeg(['-v', 'error', '-i', i.id, ...(i.kind === 'video' ? ['-map', '0:V:0', '-vf', vf, '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '25', '-g', '15', ...label(even(i.h * k))] : []), ...(i.hasAudio ? ['-map', '0:a:0', '-af', 'aresample=48000:async=1:first_pts=0', '-ac', '2', '-c:a', 'aac', '-b:a', '160k'] : []), '-map_metadata', '-1', '-sn', '-dn', '-movflags', '+faststart', '-progress', 'pipe:1', tmp], { signal, onLine: follow(i.dur, onProgress) }); await fsp.rename(tmp, out); return out; }
+  try { await ffmpeg(['-v', 'error', '-i', i.id, ...(i.kind === 'video' ? ['-map', '0:V:0', '-vf', vf, '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '25', '-g', '15', ...label(even(i.h * k))] : []), ...(i.hasAudio ? ['-map', '0:a:0', '-af', 'aresample=48000:async=1:first_pts=0', ...(i.ch === 1 ? [] : ['-ac', '2']), '-c:a', 'aac', '-b:a', '160k'] : []), '-map_metadata', '-1', '-sn', '-dn', '-movflags', '+faststart', '-progress', 'pipe:1', tmp], { signal, onLine: follow(i.dur, onProgress) }); await fsp.rename(tmp, out); return out; }
   catch (e) { await fsp.rm(tmp, { force: true }); throw e.code === 'cancel' ? e : new LyraError(/No space left/i.test(e.detail) ? 'space' : 'damaged', e.detail); }
 }
 
@@ -136,10 +164,13 @@ const SAFE = ['libx264', '-preset', 'veryfast', '-crf', '20']; let chip;
 const findChip = () => chip ||= (async () => { for (const c of CHIPS) try { await ffmpeg(['-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=s=1280x720:r=30:d=0.5', '-pix_fmt', 'yuv420p', '-c:v', ...c, '-f', 'null', '-'], { timeout: 20000 }); return c; } catch {} return null; })();
 // Averages neighbouring pictures where they are alike. The limit follows the measured grain, so clean films are barely touched and moving things stay crisp.
 const quieter = g => { const a = Math.min(.24, Math.max(.03, (g === true ? 4 : g) * .015)).toFixed(3), b = (a * 2.5).toFixed(3); return `atadenoise=0a=${a}:0b=${b}:1a=${a}:1b=${b}:2a=${a}:2b=${b}:s=9,hqdn3d=2:1.5:3:2.5`; };
+const HUM = 'aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo', SOUND = ['audio', 'wav'];
+// A recording with one channel sounds the same from both loudspeakers. FFmpeg by itself would also make it 3 dB quieter.
+const wide = i => (i?.ch === 1 ? 'pan=stereo|c0=c0|c1=c0,' : '') + HUM;
 const eval2 = f => { const [a, b] = f.split('/'); return a / b; };
 // Films with many pieces. FFmpeg opens every piece of one command at the same time, so memory and time grow with their number.
 // Past MANY pieces the film is made in batches of BATCH, each a nearly lossless file, and the last command reads them as one film.
-const MANY = 40, BATCH = 12, WHOLE = ['speed', 'hide', 'text', 'logo', 'card', 'fade', 'vol', 'music', 'voice', 'better']; // WHOLE: edits that belong to the film, not to a piece
+const MANY = 40, BATCH = 12, WHOLE = ['speed', 'hide', 'text', 'logo', 'card', 'fade', 'music', 'voice', 'sfx', 'tone']; // WHOLE: edits that belong to the film, not to a piece (volume and repairs have both sides)
 const MID = ['libx264', '-preset', 'superfast', '-crf', '15'];
 // Batches begin at a plain cut. Where every joint is a transition, a piece is divided in its still middle, between its two transitions.
 function batches(list, joints, fps) {
@@ -158,7 +189,8 @@ function batches(list, joints, fps) {
 function command({ file, media, edits, kind, overlays = [], still: moment, part, improve = {}, codec = SAFE, batch, ready }, out) {
   const photo = kind === 'photo', all = Model.segs(file, media, edits), whole = Model.finished(file, media, edits), sec = n => n.toFixed(batch ? 6 : 4); let list = all; // batches must meet exactly, to the frame
   if (photo) { const at = Model.moment(all, Math.min(moment, whole - .05), Model.joints(all, edits)); list = at ? [{ ...at.seg, a: at.t, b: at.t + .1 }] : []; } if (part) list = Model.slice(all, part[0], part[1]); if (batch) list = batch.list;
-  const main = media[file], picture = kind !== 'audio', loudKind = kind !== 'silent' && !photo, music = loudKind && Model.last(edits, 'music'), voice = loudKind && !part && Model.last(edits, 'voice'), own = loudKind && all.some(s => media[s.id].hasAudio), sound = own || !!music || !!voice, input = [], graph = [], x = Model.speed(edits); let joints = batch ? batch.joints : photo || part ? [] : Model.joints(list, edits), total = Model.length(list, joints) / x; if (ready) { list = [{ id: ready, u: 'ready', a: 0, b: total * x }]; joints = []; }
+  const main = media[file], picture = !SOUND.includes(kind), loudKind = kind !== 'silent' && !photo, own = loudKind && all.some(s => media[s.id].hasAudio), input = [], extra = [], graph = [], x = Model.speed(edits), mend = Model.repair(edits, improve.sound); let joints = batch ? batch.joints : photo || part ? [] : Model.joints(list, edits), total = Model.length(list, joints) / x; if (ready) { list = [{ id: ready, u: 'ready', a: 0, b: total * x }]; joints = []; }
+  const over = loudKind && !batch ? Model.layers(part ? edits.filter(e => e.k === 'music') : edits, media, total) : [], sound = own || over.length > 0;
   if (!list.length || (!picture && !sound)) throw new LyraError('nomedia', 'nothing to save');
   const size = picture && (batch?.size || Model.outSize(main, edits, kind, total)), fps = picture && rate(kind === 'small' || kind === 'mail' ? Math.min(main.fps, 30) : main.fps), space = picture && standard(size.h), motion = picture && !photo && Model.last(edits, 'motion'), paint = u => { const L = Model.look(edits, u), color = []; if (!L.plain) { color.push('format=gbrp', `colorchannelmixer=${['rr', 'rg', 'rb', 'gr', 'gg', 'gb', 'br', 'bg', 'bb'].map((k, i) => `${k}=${L.m[i].toFixed(5)}`).join(':')}`); for (const e of [L.b !== 1 && `'clip(val*${L.b.toFixed(4)},0,255)'`, L.c !== 1 && `'clip((val-127.5)*${L.c.toFixed(4)}+127.5,0,255)'`]) if (e) color.push(`lutrgb=r=${e}:g=${e}:b=${e}`); color.push(`scale=out_color_matrix=${space}:out_range=tv`, 'format=yuv420p'); } return color; };
   const calm = list.length > 12 ? ['-threads', '1'] : list.length > 4 ? ['-threads', '2'] : []; // many open files at once must not eat all the memory
@@ -173,9 +205,14 @@ function command({ file, media, edits, kind, overlays = [], still: moment, part,
       else { const t = Model.tiny(W, H); graph.push(`${start},split[f${n}][g${n}]`, `[g${n}]scale=${t.w}:${t.h}:force_original_aspect_ratio=increase:flags=area,crop=${t.w}:${t.h}:exact=1,scale=${W}:${H}:flags=bicubic,lutyuv=y='16+(val-16)*0.55':u='128+(val-128)*0.55':v='128+(val-128)*0.55'[b${n}]`, `[f${n}]scale=${W}:${H}:force_original_aspect_ratio=decrease:force_divisible_by=2:flags=bicubic,${crisp}setsar=1[p${n}]`, `[b${n}]setsar=1[q${n}]`, `[q${n}][p${n}]overlay=(W-w)/2:(H-h)/2,${end}[v${n}]`); }
       }
     }
-    if (own) { graph.push((m.hasAudio ? `[${n}:a:0]aresample=48000:async=1:first_pts=0,` : 'anullsrc=r=48000:cl=stereo,') + `aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,${m.hasAudio ? 'apad,' : ''}atrim=duration=${sec(len)},asetpts=PTS-STARTPTS[a${n}]`); }
+    if (!own) return; const flat = `atrim=duration=${sec(len)},asetpts=PTS-STARTPTS`; if (ready) return graph.push(`[0:a:0]aresample=48000:async=1:first_pts=0,${HUM},apad,${flat}[a0]`); if (!m.hasAudio) return graph.push(`anullsrc=r=48000:cl=stereo,${HUM},${flat}[a${n}]`);
+    // One piece of sound: repaired, then its own volume, then edges so short that nobody hears them, only that the cut no longer clicks.
+    const f = Model.fixFile(mend, s.id), d = f?.shift || 0, marks = Model.bitsOf(edits, s), k = s.turn ?? n, line = s.turn == null ? list : all, joined = (p, q) => p && q && p.id === q.id && Math.abs(q.a - p.b) < .002, begins = !s.from && !joined(line[k - 1], line[k]), ends = (s.from || 0) + len > (s.of ?? len) - .002 && !joined(line[k], line[k + 1]), edge = Math.min(.008, len / 4); let from = `[${n}:a:0]`, late = '';
+    if (d) { const a = s.a - d; extra.push([...calm, '-ss', sec(Math.max(0, a)), '-t', sec(len + 1), '-i', s.id]); from = `[${list.length + extra.length - 1}:a:0]`; if (a < 0) late = `adelay=${Math.round(-a * 1000)}:all=1`; } // sound that comes too early or too late is read from another moment of the file
+    const beep = Ear.beeps(marks, s.a, len), chain = [`aresample=48000:async=1:first_pts=0`, wide(m), late, ...Ear.first(f), 'apad', flat, ...Ear.bits(Model.ownLevel(edits, s.u), marks, s.a), begins && `afade=t=in:d=${edge.toFixed(4)}`, ends && `afade=t=out:st=${(len - edge).toFixed(4)}:d=${edge.toFixed(4)}`].filter(Boolean).join(',');
+    if (beep) graph.push(`${from}${chain}[o${n}]`, `${beep},${HUM}[z${n}]`, `[o${n}][z${n}]amix=inputs=2:duration=first:normalize=0[a${n}]`); else graph.push(`${from}${chain}[a${n}]`);
   });
-  let next = list.length; const each = k => list.map((_, n) => `[${k}${n}]`).join('');
+  input.push(...extra.flat()); let next = list.length + extra.length; const each = k => list.map((_, n) => `[${k}${n}]`).join('');
   if (picture) {
     let from = '[v0]', at = 0, n = 0; const tag = () => `[s${n++}]`, then = (f, more = '') => { const to = tag(); graph.push(`${from}${more}${f}${to}`); from = to; };
     if (joints.some(Boolean)) { const st = Model.starts(list, joints); list.forEach((s, i) => { if (!i) return; const j = joints[i]; then(j ? `xfade=transition=${j.type}:duration=${sec(j.d)}:offset=${sec(st[i])}` : `concat=n=2:v=1:a=0,fps=${fps},settb=AVTB`, `[v${i}]`); }); }
@@ -187,21 +224,29 @@ function command({ file, media, edits, kind, overlays = [], still: moment, part,
     graph.push(`${from}${photo ? 'scale=out_color_matrix=bt601:out_range=pc,format=yuvj420p' : 'format=yuv420p'}[V]`);
   }
   if (sound) {
-    const v = Model.volume(edits) / 100, better = improve.sound ? { clean: true, even: true } : Model.last(edits, 'better'), tracks = [], fade = Model.fadeTime(edits, total), hum = `aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo`;
-    if (own) { let all = each('a') + `concat=n=${list.length}:v=0:a=1`; if (joints.some(Boolean)) { let from = '[a0]'; list.forEach((s, i) => { if (!i) return; const j = joints[i]; graph.push(`${from}[a${i}]${j ? `acrossfade=d=${sec(j.d)}:c1=qsin:c2=qsin` : 'concat=n=2:v=0:a=1'}[x${i}]`); from = `[x${i}]`; }); all = from + 'anull'; } graph.push(`${all},${better?.clean ? 'highpass=f=70,afftdn=nr=16:nf=-32:tn=1,' : ''}${better?.even ? 'dynaudnorm=f=300:g=13:p=0.85:m=12,aresample=48000,' : ''}volume=${v.toFixed(2)}${x !== 1 ? `,atempo=${x}` : ''},apad,atrim=duration=${sec(total)}[own]`); tracks.push('[own]'); }
-    if (music) { const at = Math.min(music.at || 0, total); input.push('-stream_loop', '-1', ...(music.from ? ['-ss', sec(music.from)] : []), '-t', sec(total + 1), '-i', music.id); graph.push(`[${next++}:a:0]aresample=48000,${hum},volume=${(music.v / 100).toFixed(2)},${at ? `adelay=${Math.round(at * 1000)}:all=1,` : ''}apad,atrim=duration=${sec(total)},afade=t=out:st=${sec(Math.max(0, total - 2))}:d=${sec(Math.min(2, total))}[song]`); tracks.push('[song]'); }
-    if (voice) { input.push('-i', voice.id); graph.push(`[${next++}:a:0]aresample=48000:async=1:first_pts=0,${hum},volume=${(voice.v / 100).toFixed(2)},adelay=${Math.round(voice.t * 1000)}:all=1,apad,atrim=duration=${sec(total)}[voice]`); tracks.push('[voice]'); }
-    graph.push(`${tracks.join('')}${tracks.length > 1 ? `amix=inputs=${tracks.length}:duration=first:normalize=0,` : ''}${v > 1 || tracks.length > 1 || voice ? 'alimiter=limit=0.95:level=false,' : ''}${fade ? `afade=t=in:d=${sec(fade)},afade=t=out:st=${sec(total - fade)}:d=${sec(fade)},` : ''}aresample=48000[A]`);
+    const v = batch ? 1 : Model.filmLevel(edits), tracks = [], fade = Model.fadeTime(edits, total), tone = batch ? null : Model.tone(edits), voices = over.filter(l => l.kind === 'voice' && l.e.duck), soft = Ear.under(voices), key = own && over.some(l => l.duck), pipe = l => l.filter(Boolean).join(',');
+    if (own) {
+      let all = each('a') + `concat=n=${list.length}:v=0:a=1`; if (joints.some(Boolean)) { let from = '[a0]'; list.forEach((s, i) => { if (!i) return; const j = joints[i]; graph.push(`${from}[a${i}]${j ? `acrossfade=d=${sec(j.d)}:c1=qsin:c2=qsin` : 'concat=n=2:v=0:a=1'}[x${i}]`); from = `[x${i}]`; }); all = from + 'anull'; }
+      graph.push(pipe([all, ...(batch ? [] : Ear.later(mend)), ...Ear.colour(tone), v !== 1 && `volume=${v.toFixed(2)}`, x !== 1 && `atempo=${x}`, 'apad', `atrim=duration=${sec(total)}`, key && 'asplit=2[own0][key]']) + (key ? '' : soft.length ? '[own0]' : '[own]')); if (key || soft.length) graph.push(`[own0]${pipe(soft) || 'anull'}[own]`); tracks.push('[own]');
+    }
+    const ducks = key ? over.filter(l => l.duck) : []; if (ducks.length > 1) graph.push(`[key]asplit=${ducks.length}${ducks.map((_, i) => `[key${i}]`).join('')}`);
+    over.forEach((l, i) => { // songs, extra sounds and voices, each at its own moment
+      const long = l.to - l.at, at = Math.round(l.at * 1000); input.push(...(l.loop ? ['-stream_loop', '-1'] : []), ...(l.from ? ['-ss', sec(l.from)] : []), '-t', sec(long + 1), '-i', l.id); const d = ducks.indexOf(l), D = Model.DUCK;
+      graph.push(pipe([`[${next++}:a:0]aresample=48000:async=1:first_pts=0`, wide(media[l.id]), `volume=${l.v.toFixed(2)}`, 'apad', `atrim=duration=${sec(long)}`, l.soft && `afade=t=in:d=${l.soft}`, l.end && `afade=t=out:st=${sec(long - l.end)}:d=${sec(l.end)}`, at && `adelay=${at}:all=1`, 'apad', `atrim=duration=${sec(total)}`, l.kind !== 'voice' && pipe(soft)]) + (d < 0 ? `[t${i}]` : `[u${i}]`)); tracks.push(`[t${i}]`);
+      if (d >= 0) graph.push(`[u${i}][key${ducks.length > 1 ? d : ''}]sidechaincompress=threshold=${D.floor}:ratio=${D.ratio}:attack=${D.attack}:release=${D.release}[t${i}]`);
+    });
+    const touched = v > 1 || tracks.length > 1 || over.length || tone || Object.keys(mend).some(k => Model.FIXES.includes(k) && mend[k]) || Object.values(Model.last(edits, 'vol')?.each || {}).some(n => n > 100) || Model.last(edits, 'bit')?.ranges.some(r => r.m === 'high');
+    graph.push(`${tracks.join('')}${tracks.length > 1 ? `amix=inputs=${tracks.length}:duration=first:normalize=0,` : ''}${touched && !batch ? 'alimiter=limit=0.95:level=false:latency=1,' : ''}${fade ? `afade=t=in:d=${sec(fade)},afade=t=out:st=${sec(total - fade)}:d=${sec(fade)},` : ''}aresample=48000[A]`);
   }
   const args = batch ? [...(picture ? ['-map', '[V]', '-c:v', ...MID, '-g', '30', '-pix_fmt', 'yuv420p', ...label(size.h)] : []), ...(sound ? ['-map', '[A]', '-c:a', 'flac'] : []), '-t', sec(total), '-map_metadata', '-1', '-map_chapters', '-1', '-progress', 'pipe:1', '-f', 'matroska', out] : photo ? ['-map', '[V]', '-frames:v', '1', '-c:v', 'mjpeg', '-pix_fmt', 'yuvj420p', '-q:v', '2', '-f', 'image2', '-update', '1', out] : [...(picture ? ['-map', '[V]', '-c:v', ...(kind === 'mail' ? (v => ['libx264', '-preset', 'veryfast', '-crf', '25', '-maxrate', v + 'k', '-bufsize', v + 'k'])(Model.mail(total)?.kbps || 150) : kind === 'small' ? ['libx264', '-preset', 'veryfast', '-crf', '27'] : kind === 'max' && codec === SAFE ? ['libx264', '-preset', 'veryfast', '-crf', '18'] : codec), '-g', String(Math.round(2 * Math.max(10, main.fps || 30))), '-profile:v', 'high', '-pix_fmt', 'yuv420p', ...label(size.h)] : []),
-    ...(sound ? ['-map', '[A]', ...(picture ? ['-c:a', 'aac', '-b:a', kind === 'mail' ? '96k' : kind === 'small' ? '128k' : '192k'] : ['-c:a', 'libmp3lame', '-b:a', '192k'])] : []), '-t', sec(total), '-map_metadata', '-1', '-map_chapters', '-1', ...(picture ? ['-movflags', '+faststart', '-f', 'mp4'] : ['-f', 'mp3', '-id3v2_version', '3']), '-progress', 'pipe:1', out];
+    ...(sound ? ['-map', '[A]', ...(kind === 'wav' ? ['-c:a', 'pcm_s16le'] : picture ? ['-c:a', 'aac', '-b:a', kind === 'mail' ? '96k' : kind === 'small' ? '128k' : '192k'] : ['-c:a', 'libmp3lame', '-b:a', '192k'])] : []), '-t', sec(total), '-map_metadata', '-1', '-map_chapters', '-1', ...(picture ? ['-movflags', '+faststart', '-f', 'mp4'] : kind === 'wav' ? ['-f', 'wav'] : ['-f', 'mp3', '-id3v2_version', '3']), '-progress', 'pipe:1', out];
   return { input, graph: graph.join(';\n'), args, total, size, sound };
 }
-const guessBytes = (c, kind, fps = 30) => c.total * ((c.size ? c.size.w * c.size.h * Math.min(fps, 60) * (kind === 'small' ? .07 : .16) : 0) + 200000) / 8;
-const WHAT = { audio: 'sunet', silent: 'fără sunet', photo: 'poză', mail: 'pentru email' }, EXT = { audio: 'mp3', photo: 'jpg' };
+const guessBytes = (c, kind, fps = 30) => c.total * ((c.size ? c.size.w * c.size.h * Math.min(fps, 60) * (kind === 'small' ? .07 : .16) : 0) + (kind === 'wav' ? 1.6e6 : 2e5)) / 8;
+const WHAT = { audio: 'sunet', wav: 'sunet', silent: 'fără sunet', photo: 'poză', mail: 'pentru email' }, EXT = { audio: 'mp3', wav: 'wav', photo: 'jpg' };
 // own: the name the user typed. Otherwise the file is called after the original.
 function freeName(dir, name, kind, own, more) {
-  const tidy = x => x.replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_').replace(/\.(mp4|mp3|jpg|mov|avi)$/i, '').replace(/^[. ]+|[. ]+$/g, '').slice(0, 110), ext = EXT[kind] || 'mp4', mine = own && tidy(own), base = mine || tidy(name) || 'Filmare', safe = /^(con|prn|aux|nul|com\d|lpt\d)$/i.test(base) ? base + '_' : base;
+  const tidy = x => x.replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_').replace(/\.(mp4|mp3|wav|jpg|mov|avi)$/i, '').replace(/^[. ]+|[. ]+$/g, '').slice(0, 110), ext = EXT[kind] || 'mp4', mine = own && tidy(own), base = mine || tidy(name) || 'Filmare', safe = /^(con|prn|aux|nul|com\d|lpt\d)$/i.test(base) ? base + '_' : base;
   for (let n = 1; ; n++) { const f = mine ? `${safe}${more ? ` (${WHAT[kind]})` : ''}${n > 1 ? ` (${n})` : ''}.${ext}` : `${safe} (${WHAT[kind] || 'modificat'}${n > 1 ? ' ' + n : ''}).${ext}`; if (!fs.existsSync(path.join(dir, f))) return f; }
 }
 // Gives the finished file its name. The name is reserved first, so an existing file can never be replaced,
@@ -215,8 +260,8 @@ async function place(tmp, dir, name, kind, own, more) {
 // Makes the batches of one film in a folder of their own and writes the list that joins them. Gives back the list's path.
 const pieces = job => Model.segs(job.file, job.media, job.edits), scratch = `lyra-bucati-${process.pid}-`;
 async function inBatches(job, home, { signal, onProgress }) {
-  const all = pieces(job), main = job.media[job.file], x = Model.speed(job.edits), J = Model.joints(all, job.edits), len = Model.length(all, J), low = job.kind === 'small' || job.kind === 'mail', r = rate(low ? Math.min(main.fps || 30, 30) : main.fps || 30), size = job.kind === 'audio' ? null : Model.outSize(main, job.edits, job.kind, len / x);
-  const list = [], own = job.edits.filter(e => !WHOLE.includes(e.k)), improve = { ...job.improve, sound: false }; let done = 0;
+  const all = pieces(job), main = job.media[job.file], x = Model.speed(job.edits), J = Model.joints(all, job.edits), len = Model.length(all, J), low = job.kind === 'small' || job.kind === 'mail', r = rate(low ? Math.min(main.fps || 30, 30) : main.fps || 30), size = SOUND.includes(job.kind) ? null : Model.outSize(main, job.edits, job.kind, len / x);
+  const list = [], own = job.edits.filter(e => !WHOLE.includes(e.k)), improve = job.improve; let done = 0;
   for (const [i, b] of batches(all, J, +r || eval2(r)).entries()) {
     const file = path.join(home, `${job.kind}-${i}.mkv`), script = file + '.txt', c = command({ ...job, edits: own, overlays: [], improve, batch: { ...b, size } }, file); if (c.input.reduce((n, a) => n + a.length + 3, 600) > 32000) throw new LyraError('many'); // Windows' limit for one command
     await fsp.writeFile(script, c.graph); await ffmpeg(['-v', 'error', ...c.input, '-/filter_complex', script, ...c.args], { signal, onLine: follow(c.total, p => onProgress((done + p * c.total) / len)) });
@@ -229,8 +274,8 @@ async function sweep() { for (const f of await fsp.readdir(os.tmpdir()).catch(()
 
 async function save(job, dir, { onProgress, signal } = {}) {
   try { await fsp.mkdir(dir, { recursive: true }); } catch (e) { throw new LyraError('write', e.message); }
-  for (const id of new Set([...Model.segs(job.file, job.media, job.edits).map(s => s.id), ...job.edits.filter(e => e.k === 'music' || e.k === 'voice').map(e => e.id)])) try { await fsp.access(id, fs.constants.R_OK); } catch { throw new LyraError('missing', id); }
-  const kinds = job.kind === 'both' ? ['audio', 'silent'] : [job.kind], cmds = kinds.map(k => command({ ...job, kind: k }, '')), need = cmds.reduce((n, c, i) => n + guessBytes(c, kinds[i], job.media[job.file].fps), 0) + 1e8;
+  for (const id of new Set([...Model.segs(job.file, job.media, job.edits).map(s => s.id), ...job.edits.filter(e => ['music', 'voice', 'sfx'].includes(e.k)).map(e => e.id)])) try { await fsp.access(id, fs.constants.R_OK); } catch { throw new LyraError('missing', id); }
+  job = await withEars(job, signal); const kinds = job.kind === 'both' ? ['audio', 'silent'] : [job.kind], cmds = kinds.map(k => command({ ...job, kind: k }, '')), need = cmds.reduce((n, c, i) => n + guessBytes(c, kinds[i], job.media[job.file].fps), 0) + 1e8;
   const big = job.kind !== 'photo' && pieces(job).length > MANY, mid = big ? cmds.reduce((n, c) => n + c.total * Model.speed(job.edits) * ((c.size ? c.size.w * c.size.h * 30 * .25 : 0) + 8e5) / 8, 0) : 0, same = path.parse(path.resolve(dir)).root.toLowerCase() === path.parse(path.resolve(os.tmpdir())).root.toLowerCase();
   for (const [d, want] of [[dir, need + (same ? mid : 0)], ...(mid && !same ? [[os.tmpdir(), mid + 1e8]] : [])]) try { const s = await fsp.statfs(d), free = s.bavail * s.bsize; if (free < want) throw new LyraError('space', JSON.stringify({ free, need: want })); } catch (e) { if (e.code === 'space') throw e; }
   const made = [], pngs = []; let home = null;
@@ -256,4 +301,4 @@ async function save(job, dir, { onProgress, signal } = {}) {
   } catch (e) { for (const f of made) await fsp.rm(f, { force: true }).catch(() => {}); if (e instanceof LyraError && e.code !== 'unknown') throw e; const d = e.detail || e.message; throw new LyraError(/No space left/i.test(d) ? 'space' : /Permission denied|EACCES|EPERM/i.test(d) ? 'write' : 'unknown', d); }
   finally { for (const p of pngs) await fsp.rm(p, { force: true }).catch(() => {}); if (home) await fsp.rm(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }).catch(() => {}); }
 }
-module.exports = { findChip, useChip: c => { chip = Promise.resolve(c); }, setBin, stopAll, probe, still, thumbs, peaks, check, compare, silences, listen, lightCopy, command, batches, sweep, save, freeName, ffmpeg, run, LyraError };
+module.exports = { findChip, useChip: c => { chip = Promise.resolve(c); }, setBin, stopAll, probe, still, thumbs, peaks, check, compare, silences, listen, hear, earCopy, twin, cleanVoice, lightCopy, command, batches, sweep, save, freeName, ffmpeg, run, LyraError };

@@ -14,7 +14,7 @@ const ROOT = path.join(__dirname, '..'), home = (...p) => path.join(app.getPath(
 const MORE = ['Seara pe lac.mp4', 'Dimineața.mp4', 'Melodie liniștită.mp3']; // more practice files for the tutorial
 const KIND = { video: /\.(mp4|mov|m4v|avi|mkv|wmv|webm|mpe?g|3gp|3g2|mts|m2ts|ts|flv|vob|ogv|asf|divx|dv)$/i, audio: /\.(mp3|m4a|m4b|wav|wma|ogg|oga|opus|flac|aac|aiff?|amr|ac3|mka)$/i, photo: /\.(jpe?g|png|webp|bmp|heic|heif)$/i };
 const kindOf = f => Object.keys(KIND).find(k => KIND[k].test(f));
-let win, saving = null, preparing = new Map(), pending = null;
+let win, saving = null, preparing = new Map(), mending = new Map(), pending = null;
 const infos = new Map(), tokens = new Map(), names = new Map(), made = new Set();
 const send = (name, data) => { if (win && !win.isDestroyed()) win.webContents.send('lyra:' + name, data); };
 const log = e => fsp.appendFile(home('jurnal.txt'), `${new Date().toISOString()} ${e?.code || ''} ${e?.detail || e?.stack || e}\n`).catch(() => {});
@@ -60,7 +60,7 @@ async function tidy() { for (const [d, days] of [['copii', 14], ['imagini', 60],
 const info = f => { const i = infos.get(f); if (!i) throw new E.LyraError('missing', f); return i; };
 async function writeState(text) { const f = home('lucru.json'); await fsp.writeFile(f + '.nou', text); await fsp.copyFile(f, f + '.vechi').catch(() => {}); await fsp.rename(f + '.nou', f); }
 let writing = Promise.resolve();
-const mediaOf = job => Object.fromEntries([job.file, ...job.edits.filter(e => ['join', 'music', 'voice'].includes(e.k)).flatMap(e => e.items ? e.items.map(x => x.id) : [e.id])].map(f => [f, info(f)]));
+const mediaOf = job => Object.fromEntries([job.file, ...job.edits.filter(e => ['join', 'music', 'voice', 'sfx'].includes(e.k)).flatMap(e => e.items ? e.items.map(x => x.id) : [e.id])].map(f => [f, info(f)]));
 const API = {
   load: async () => { for (const f of ['lucru.json', 'lucru.json.vechi']) try { return JSON.parse(await fsp.readFile(home(f), 'utf8')); } catch {} return null; },
   store: d => (writing = writing.then(() => writeState(JSON.stringify(d))).catch(log)),
@@ -81,8 +81,13 @@ const API = {
   card: async data => { const f = home('ecrane', crypto.randomUUID() + '.png'); await fsp.mkdir(path.dirname(f), { recursive: true }); await fsp.writeFile(f, Buffer.from(data.split(',')[1], 'base64')); return f; },
   voice: async bytes => { const f = home('voci', `Vocea mea ${new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-')}.webm`); await fsp.mkdir(path.dirname(f), { recursive: true }); await fsp.writeFile(f, Buffer.from(bytes)); return f; },
   listen: async job => { const f = home('tutorial', crypto.randomUUID() + '.mp3'); await E.listen({ ...job, media: mediaOf(job) }, f); return link(f); },
+  hear: file => limited(() => E.hear(info(file))),
+  // The repaired sound of a whole file. A new wish for the same file stops the old one.
+  ear: async (file, how) => { mending.get(file)?.abort(); const c = new AbortController(); mending.set(file, c); try { return link(await limited(() => E.earCopy(info(file), how, home('copii'), c.signal))); } finally { if (mending.get(file) === c) mending.delete(file); } },
+  twin: async job => { const t = await E.twin({ ...job, media: mediaOf(job) }, home('tutorial')); return { waves: t.waves, urls: t.files.map(link) }; },
+  cleanVoice: async file => { const f = file.replace(/\.\w+$/, ' (curat).flac'); return E.cleanVoice(info(file), f); },
   theme: dark => { nativeTheme.themeSource = dark ? 'dark' : 'light'; win.setBackgroundColor(dark ? '#16191D' : '#ECEEF0'); },
-  peaks: (file, n) => limited(() => E.peaks(info(file), n)),
+  peaks: async (file, n) => { const v = await limited(() => E.peaks(info(file), n)); return { v: [...v], top: v.top }; },
   freeNames: (file, kind, dir, own) => (kind === 'both' ? ['audio', 'silent'] : [kind]).map(k => E.freeName(dir, info(file).name, k, own, kind === 'both')),
   save: async job => {
     if (saving) throw new E.LyraError('busy'); const c = saving = new AbortController(), awake = powerSaveBlocker.start('prevent-app-suspension'); win.setProgressBar(0);

@@ -1,9 +1,9 @@
 // Shows the edit list on real media. Uses the same model.js as the export, so the preview is what gets saved.
 // Every file can be loaded twice (slots 0 and 1): neighbouring pieces take turns, so the next one is already waiting at its
-// first picture. That makes cuts play without a gap and lets both sides move during a transition. Slots 2 and 3: music, voice.
+// first picture. That makes cuts play without a gap and lets both sides move during a transition. Slots from 2 on: songs, extra sounds, voices. The levels are in sound.js.
 const MEDIA = {}; // path -> { ...info, url, els: [], img, thumbs, peaks }
 const Player = {
-  t: 0, on: false, idx: 0, ctx: null, limit: null, skips: [], quiet: false, onTick() {}, onStop() {},
+  t: 0, on: false, idx: 0, limit: null, skips: [], quiet: false, onTick() {}, onStop() {},
   layout() { const ed = live(), list = Model.segs(S.file, MEDIA, ed), J = Model.joints(list, ed); return { ed, list, J, st: Model.starts(list, J), T: Model.length(list, J), x: Model.speed(ed) }; },
   total() { return this.layout().T; }, x: () => Model.speed(live()),
   slot: (list, i) => { const m = MEDIA[list[i].id]; return m.kind === 'photo' ? null : m.els[i % 2]; },
@@ -12,10 +12,6 @@ const Player = {
     if (!e) attach(m, k).then(() => { this.trim(); if (!this.on || this.waiting) this.seek(this.t); }, () => { m.els[k] = null; }); return false;
   },
   trim() { const keep = this.busySlots || new Set(), all = Object.values(MEDIA).flatMap(m => m.els.slice(0, 2).filter(e => e?.ready && !keep.has(e)).map(e => [m, e])).sort((a, b) => b[1].used - a[1].used); for (const [m, e] of all.slice(3)) release(m, m.els.indexOf(e)); },
-  gain(e, v) { // sound goes through a mixer so it can be louder than the original
-    if (!e.gain) { this.ctx ||= new AudioContext(); e.gain = this.ctx.createGain(); this.ctx.createMediaElementSource(e).connect(e.gain); this.limiter ||= (() => { const l = this.ctx.createDynamicsCompressor(); l.threshold.value = -1; l.ratio.value = 20; l.attack.value = .003; l.connect(this.ctx.destination); return l; })(); e.gain.connect(this.limiter); }
-    if (this.ctx.state === 'suspended') this.ctx.resume(); e.gain.gain.value = v;
-  },
   put(e, t) { t = Math.min(t, (e.duration || 1e9) - .01); if (e.seeking) e.want = t; else if (Math.abs(e.currentTime - t) > .002) e.currentTime = Math.max(0, t); },
   seek(t) {
     const o = this.layout(); if (!o.list.length) return; this.t = clamp(t, 0, o.T); const l = Model.moment(o.list, this.t, o.J), use = new Set(); this.idx = l.i; this.waiting = false;
@@ -30,12 +26,6 @@ const Player = {
   },
   stop() { if (!this.on) return; this.on = false; for (const m of Object.values(MEDIA)) for (const e of m.els) e?.pause(); this.onStop(); },
   shade(o = this.layout()) { const T = o.T / o.x, f = Model.fadeTime(o.ed, T), t = this.t / o.x; return f ? clamp(Math.min(t / f, (T - t) / f), 0, 1) : 1; },
-  mix(o) { // levels of every sound right now
-    const k = this.quiet ? 0 : this.shade(o), v = Model.volume(o.ed) / 100 * k, l = Model.moment(o.list, this.t, o.J), t = this.t / o.x, T = o.T / o.x; if (!l) return; const e = this.slot(o.list, l.i); if (e?.ready) this.gain(e, v * (l.from ? Math.sin((1 - l.p) * Math.PI / 2) : 1)); if (l.from) { const f = this.slot(o.list, l.from.i); if (f?.ready) this.gain(f, v * Math.sin(l.p * Math.PI / 2)); }
-    const extra = (edit, slot, from, until, where, level) => { const m = edit && MEDIA[edit.id], a = m?.els[slot]; if (!a?.ready) return; const inside = this.on && t >= from && t < until; this.gain(a, inside ? level : 0); if (inside && a.paused) { a.currentTime = where; a.play().catch(() => {}); } else if (!inside && !a.paused) a.pause(); else if (inside && !a.seeking && Math.abs(a.currentTime - where) > .15 && Math.abs(a.currentTime - where) < (a.duration || 1e9) - 1 && performance.now() - (a.fixed || 0) > 1500) { a.fixed = performance.now(); a.currentTime = where; } };
-    const s = Model.last(o.ed, 'music'), at = s?.at || 0, w = s && MEDIA[s.id] ? (() => { const d = MEDIA[s.id].dur, p = (s.from || 0) + t - at; return p < d ? p : (p - d) % d; })() : 0; if (s && MEDIA[s.id]?.els[2]) MEDIA[s.id].els[2].loop = true; extra(s, 2, at, T, w, s ? s.v / 100 * k * clamp((T - t) / 2, 0, 1) : 0);
-    const r = Model.last(o.ed, 'voice'); extra(r, 3, r?.t || 0, r ? r.t + (MEDIA[r.id]?.dur || 0) : 0, r ? Math.max(0, t - r.t) : 0, r ? r.v / 100 * k : 0);
-  },
   frame(dt) {
     if (!this.on || this.waiting) return; const o = this.layout(), { list, J, st, T, x } = o, i = Math.min(this.idx, list.length - 1), s = list[i], e = this.slot(list, i); let done;
     if (e) { if (e.seeking || !e.ready) return; const now = clamp(st[i] + e.currentTime - s.a, st[i], T); if (now > this.t || this.t - now > .3) this.t = now; done = e.currentTime >= s.b - .012 || e.ended; if (e.paused && !done) this.go(e, x); } else { this.t += dt * x; done = this.t >= st[i] + s.b - s.a; }
@@ -64,5 +54,5 @@ async function attach(m, k = 0) {
   if (m.kind === 'video' && k < 2 && (!e.videoWidth || Math.abs(e.videoWidth / e.videoHeight / (m.w / m.h) - 1) > .03)) { release(m, k); throw new Error('shape'); }
   e.addEventListener('seeked', () => { if (e.want != null) { const t = e.want; e.want = null; e.currentTime = t; } else if (!Player.on) Player.onTick(); }); e.ready = true; e.used = performance.now(); return m;
 }
-function release(m, k) { const e = m.els[k]; if (!e) return; e.pause(); e.removeAttribute('src'); e.load(); e.gain?.disconnect(); m.els[k] = null; }
-function forget(keep) { for (const [p, m] of Object.entries(MEDIA)) if (!keep.has(p)) { m.els.forEach((_, k) => release(m, k)); delete MEDIA[p]; } }
+function release(m, k) { const e = m.els[k]; if (!e) return; e.pause(); e.removeAttribute('src'); e.load(); e.gain?.disconnect(); m.els[k] = null; const f = m.mend?.els[k]; if (f) { f.pause(); f.gain?.disconnect(); m.mend.els[k] = null; } }
+function forget(keep) { for (const [p, m] of Object.entries(MEDIA)) if (!keep.has(p)) { m.els.forEach((_, k) => release(m, k)); Mend.drop(m); delete MEDIA[p]; } }

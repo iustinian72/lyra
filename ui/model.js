@@ -69,5 +69,41 @@
   function joints(list, edits) { const e = last(edits, 'trans'); return list.map((s, i) => { if (!i || !e) return null; const v = e.each?.[jointKey(s)] ?? e.v; return v ? { type: v === 'mix' ? MIX[(i - 1) % MIX.length] : v, d: Math.min(e.d * speed(edits), long(s) * .45, long(list[i - 1]) * .45) } : null; }); }
   const finished = (file, media, edits) => { const l = segs(file, media, edits); return length(l, joints(l, edits)); };
   const zoomAt = (i, p) => i % 2 ? 1.08 - .08 * p : 1 + .08 * p; // slow movement for photos
-  return { segs, drop, itemsOf, length, starts, moment, jointKey, finished, zoomAt, locate, slice, ranges, last, volume, speed, fadeTime, span, look, FILTERS, frame, shape, outSize, mail, fits, tiny, blocks, even, mod, TRANS, joints };
+  /* ---------- sound ---------- */
+  // A repair of sound: what the user switched on. Work saved by older versions knew only clean and even.
+  // ear: what Lyra measured in each file (see hear in engine.js): nf, bn: its own noise; hum: 50 or 60; side: the only ear with sound.
+  const FIXES = ['noise', 'wind', 'hum', 'clicks', 'burst', 'clear', 'even', 'side'];
+  function repair(edits, extra) { const e = { ...last(edits, 'better') }; if (e.clean) { e.noise ??= 2; e.wind ??= true; } if (extra) for (const k of FIXES) e[k] = Math.max(+e[k] || 0, +extra[k] || 0); return { ...e, ear: { ...e.ear, ...extra?.ear } }; }
+  // What has to be done to the sound of one file. null: nothing. The first group depends on the file, the second on the whole film.
+  function fixFile(r, id) { const m = r.ear?.[id] || {}, f = { noise: +r.noise || 0, nf: m.nf, bn: m.bn, wind: !!r.wind, hum: r.hum ? m.hum || 50 : 0, clicks: !!r.clicks, burst: !!r.burst, side: r.side ? m.side || '' : '', shift: r.shift || 0 }; return f.noise || f.wind || f.hum || f.clicks || f.burst || f.side || f.shift ? f : null; }
+  // Which repairs would really help, from what was heard in the files. Never anything that could spoil music.
+  function advise(ears) { const any = f => ears.some(f), l = ears.filter(Boolean); return { noise: any(m => m?.noisy) ? 2 : 0, wind: any(m => m?.windy), hum: any(m => m?.hum), burst: any(m => m?.burst), side: any(m => m?.side), clear: any(m => m?.dull), even: any(m => m?.faint || m?.uneven) || (l.length > 1 && Math.max(...l.map(m => m.loud)) - Math.min(...l.map(m => m.loud)) > 7), clicks: false }; }
+  // Volume of one piece: the film's own level (vol.each, by clip) and the parts that were made silent, quieter, louder or covered by a beep.
+  const BIT = { mute: 0, low: .3, high: 2, beep: 0 }, RAMP = .02, clipOf = u => String(u).split('/').pop(), copyOf = (u, r) => String(u) === String(r) || String(u).endsWith('/' + r);
+  const ownLevel = (edits, u) => (last(edits, 'vol')?.each?.[clipOf(u)] ?? 100) / 100;
+  const bitsOf = (edits, s) => (last(edits, 'bit')?.ranges || []).filter(r => copyOf(s.u, r.u) && r.b > s.a && r.a < s.b).map(r => ({ a: Math.max(r.a, s.a), b: Math.min(r.b, s.b), m: r.m }));
+  const inside = (r, t) => Math.min(1, Math.max(0, (Math.min(t - r.a, r.b - t) + RAMP) / RAMP)); // 1 in the part, 0 outside, quickly but without a click
+  const bitLevel = (bits, t) => bits.reduce((g, r) => g * (1 + (BIT[r.m] - 1) * inside(r, t)), 1), beepLevel = (bits, t) => bits.reduce((g, r) => Math.max(g, r.m === 'beep' ? inside(r, t) : 0), 0);
+  // Where parts of the material lie in the film now: [{ a, b, m }] on the film's own time (without transitions).
+  function placed(list, ranges) { const out = []; let at = 0; for (const s of list) { for (const r of ranges) if (copyOf(s.u, r.u) && r.b > s.a && r.a < s.b) out.push({ a: at + Math.max(r.a, s.a) - s.a, b: at + Math.min(r.b, s.b) - s.a, m: r.m }); at += s.b - s.a; } out.sort((x, y) => x.a - y.a); return out.reduce((o, r) => { const p = o.at(-1); if (p && p.m === r.m && r.a <= p.b + .02) p.b = Math.max(p.b, r.b); else o.push(r); return o; }, []); }
+  // Tone: one list of simple filters, understood the same way by the browser and by FFmpeg. g: decibels.
+  const TONES = {
+    voice: [['highpass', 90], ['peaking', 260, .9, -2.5], ['peaking', 3200, .8, 4], ['highshelf', 9000, 0, 2]], warm: [['lowshelf', 220, 0, 3.5], ['highshelf', 6000, 0, -3.5]], bass: [['lowshelf', 120, 0, 7]], bright: [['lowshelf', 200, 0, -1.5], ['highshelf', 5000, 0, 5]],
+    radio: [['highpass', 300], ['lowpass', 5000], ['peaking', 1500, .9, 3]], phone: [['highpass', 500], ['highpass', 500], ['lowpass', 2900], ['lowpass', 2900], ['peaking', 1700, 1, 5]], hall: [], echo: [],
+  }, TAPS = { hall: [[31, .3], [47, .26], [73, .22], [109, .18], [157, .14], [223, .1], [307, .07]], echo: [[260, .45], [520, .22], [780, .1]] }, LEVEL = { bass: .8, hall: .75, echo: .8 };
+  function tone(edits) { const e = last(edits, 'tone'); if (!e) return null; const bend = [['l', 'lowshelf', 160, 0], ['m', 'peaking', 1300, .6], ['h', 'highshelf', 5200, 0]].flatMap(([k, t, f, q]) => e[k] ? [[t, f, q, e[k] * 2]] : []); return { eq: [...(TONES[e.v] || []), ...bend], taps: TAPS[e.v] || [], level: LEVEL[e.v] || 1, pitch: 2 ** ((e.p || 0) * 1.5 / 12) }; }
+  // Everything laid over the film, in finished seconds: songs, extra sounds, recorded voices. from: where in the sound it begins.
+  function layers(edits, media, T) {
+    return edits.flatMap((e, n) => {
+      if (e.k === 'music') { const at = Math.min(e.at || 0, T), to = Math.min(e.until ?? T, T); return to > at ? [{ e, n, id: e.id, kind: 'music', at, to, from: e.from || 0, v: e.v / 100, loop: true, soft: e.soft ? 2 : 0, end: Math.min(2, (to - at) / 2), duck: e.film === 'duck' }] : []; }
+      if (e.k !== 'sfx' && e.k !== 'voice') return []; const at = e.t || 0, from = e.from || 0, to = Math.min(T, at + Math.min(e.len || 1e9, (media[e.id]?.dur ?? 1e9) - from)); return to > at ? [{ e, n, id: e.id, kind: e.k, at, to, from, v: e.v / 100, loop: false, soft: 0, end: e.len ? Math.min(.3, (to - at) / 3) : 0, duck: false }] : [];
+    });
+  }
+  const swell = (l, t) => t < l.at || t >= l.to ? 0 : Math.min(1, l.soft ? (t - l.at) / l.soft : 1, l.end ? (l.to - t) / l.end : 1); // a layer's own beginning and end
+  // How loud the film stays: 0 when only the music should be heard. Under a recorded voice film and songs become softer.
+  const filmLevel = edits => last(edits, 'music')?.film === 'only' ? 0 : volume(edits) / 100, UNDER = .22, SLIDE = .35;
+  const hush = (ls, t) => ls.reduce((g, l) => l.kind === 'voice' && l.e.duck ? Math.min(g, 1 - (1 - UNDER) * Math.min(1, Math.max(0, (Math.min(t - l.at, l.to - t) + SLIDE) / SLIDE))) : g, 1);
+  const DUCK = { floor: .02, ratio: 8, attack: 30, release: 900 }; // music under speech
+
+  return { segs, drop, itemsOf, length, starts, moment, jointKey, finished, zoomAt, locate, slice, ranges, last, volume, speed, fadeTime, span, look, FILTERS, frame, shape, outSize, mail, fits, tiny, blocks, even, mod, TRANS, joints, FIXES, repair, fixFile, advise, BIT, RAMP, clipOf, ownLevel, bitsOf, bitLevel, beepLevel, placed, tone, layers, swell, filmLevel, UNDER, SLIDE, hush, DUCK };
 });

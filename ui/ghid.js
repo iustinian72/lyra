@@ -293,8 +293,8 @@ Schimbă toată atmosfera dintr-o apăsare. Fiecare filtru îți arată cum iese
 4. Apasă „Salvează poza”. Apare pe Desktop, ca fișier JPG.
 ! Poza arată ca filmarea de acum, cu lumina, textele și filtrele tale.
 
-# Uneltele pentru text, poze și sunet | adaug
-Pui ceva peste filmare sau schimbi ce se aude.
+# Uneltele pentru text și poze | adaug
+Pui ceva peste filmare.
 
 ## Scrie un text | tool-text | text scriu mesaj nume data urare litere
 1. Apasă „Scrie un text”.
@@ -321,40 +321,122 @@ Pui ceva peste filmare sau schimbi ce se aude.
 4. Apasă „Gata”.
 ! Pătratul stă pe loc. Dacă persoana se mișcă, fă-l destul de mare ca să o acopere peste tot.
 
-## Volum | tool-vol | tare incet mut sunet opresc
+# Sunet și muzică | sunet
+Aici repari sunetul, îl schimbi sau pui ceva peste el. Tot ce e mai jos se află în sertarul „Sunet”.
+
+## Repară sunetul dintr-o apăsare | tool-better | zgomot repar calitate imbunatatesc clar slab fond
+Nu trebuie să știi ce are filmarea. Lyra o ascultă și îți spune.
+1. La „Sunet”, apasă „Îmbunătățește sunetul”.
+2. Așteaptă câteva secunde. Lyra îți spune ce a auzit, de exemplu „zgomot de fond”, și pornește singură ce ajută.
+3. Apasă „Înainte”, apoi „După”. Se aude același loc, așa că diferența e clară.
+4. Apasă „Gata”.
+- Desenul de lângă „Înainte” și „După” arată sunetul. Unde nu vorbește nimeni, linia „După” e mai subțire: zgomotul a dispărut.
+- După „Gata”, și butonul „Pornește” redă filmarea reparată. Cât scrie „Repar sunetul…”, se aude încă varianta veche.
+! Dacă Lyra spune că sunetul e deja bun, lasă-l așa.
+? Vocea sună ca printr-o țeavă: ai ales prea mult. La „Fără zgomot de fond”, alege „Puțin”.
+
+## Ce face fiecare reparație | fixes | zgomot vant bazait pocnituri spart ureche claritate egal
+Primele trei se văd mereu. Celelalte sunt la „Alte reparații”.
+- „Fără zgomot de fond”: scoate fâșâitul, ventilatorul, traficul. Lyra măsoară chiar zgomotul din filmarea ta. Alegi „Puțin”, „Potrivit” sau „Mult”.
+- „Voci mai clare”: cuvintele se înțeleg mai ușor.
+- „Volum egal”: ce e încet se aude mai bine, iar ce e tare nu mai sperie.
+- „Fără vânt”: scoate bubuitul făcut de vânt în microfon.
+- „Fără bâzâit electric”: scoate sunetul gros și continuu făcut de curent.
+- „Fără pocnituri”: pentru pocnituri scurte, ca la discurile vechi.
+- „Repară sunetul spart”: când a fost prea tare la filmare și hârâie, de exemplu la un concert.
+- „Sunet în ambele urechi”: când se aude doar într-o parte.
+! Nu porni „Fără zgomot de fond” și „Fără vânt” la o melodie. Pot scoate și părți din muzică.
+? Zgomotul foarte tare nu dispare de tot. Dacă nu se înțelege vocea nici reparată, pune muzică și scrie cu un text ce se spune.
+
+## Sunetul vine prea devreme sau prea târziu | shift | decalat buze sincron intarzie potrivesc
+1. Deschide „Îmbunătățește sunetul” și apasă „Alte reparații”.
+2. La „Mută sunetul”, apasă minus dacă sunetul vine prea târziu, plus dacă vine prea devreme.
+3. Apasă „Gata”, apoi pornește filmarea și uită-te la buze.
+4. Nu e perfect? Apasă pe „Sunet îmbunătățit”, la „Ce ai schimbat”, și mai mută puțin.
+! O apăsare mută cu 5 sutimi de secundă. De obicei ajung între două și șase apăsări.
+
+## Schimbă volumul | tool-vol | tare incet mut sunet opresc
 - Minus: mai încet. Plus: mai tare, până la de două ori mai tare.
 - „Oprește sunetul”: filmarea devine mută.
 ! Pornește filmarea ca să auzi diferența înainte să apeși „Gata”.
 ? Unealta „Volum” nu apare: filmarea ta nu are deloc sunet. Poți pune muzică sau vocea ta.
 
+## O filmare se aude tare și alta încet | match | potrivesc egal volum fiecare filmari diferit
+1. La „Sunet”, apasă „Volum”.
+2. Apasă „Potrivește între ele”. Lyra ascultă fiecare filmare și le face la fel de tare.
+3. Apasă „Gata”.
+- Vrei să reglezi tu? Apasă „Fiecare filmare separat” și folosește minus și plus lângă numele ei.
+! Butonul apare doar când ai cel puțin două filmări cu sunet.
+
+## Oprește sunetul doar într-un loc | tool-bit | cuvant bip injuratura claxon portiune cenzura ascund
+Pentru un cuvânt urât, un claxon sau un număr de telefon spus tare. Imaginea rămâne întreagă.
+1. La „Sunet”, apasă „Sunet pe porțiuni”.
+2. Oprește filmarea unde începe locul și apasă „De aici”.
+3. Mergi unde se termină și apasă „Până aici”.
+4. Alege ce se aude acolo: „Fără sunet”, „Mai încet”, „Mai tare” sau „Bip”.
+5. Fă la fel pentru alte locuri, apoi apasă „Gata”.
+- Locurile apar colorate pe bandă. Apasă pe numărul unuia ca să îl schimbi.
+- Pentru un singur cuvânt, alege la „Pas” varianta „Foarte fin” și potrivește începutul și sfârșitul.
+! Dacă tai apoi din filmare sau schimbi ordinea, locurile se mută odată cu ea.
+
+## Schimbă felul în care sună | tool-tone | ton bas inalte joase radio telefon ecou sala egalizator
+1. La „Sunet”, apasă „Cum sună”.
+2. Apasă pe una dintre variante. O auzi imediat.
+3. Cu „Ascultă cum era” compari, apoi apasă „Gata”.
+- „Voce clară”: pentru cineva care vorbește.
+- „Mai cald”: când sunetul e ascuțit și obositor. „Mai luminos”: când e înfundat.
+- „Mai mult bas”: pentru muzică și petreceri.
+- „Ca la radio”, „Ca la telefon”, „Sală mare”, „Cu ecou”: pentru distracție sau povești.
+- La „Reglez eu mai mult” schimbi sunetele joase, medii și înalte, de la −5 la +5.
+
+## Fă vocea mai groasă sau mai subțire | pitch | voce groasa subtire recunoscut copil schimb
+1. În „Cum sună”, apasă „Reglez eu mai mult”.
+2. La „Vocea”, minus o face mai groasă, plus o face mai subțire.
+3. Apasă „După” ca să asculți, apoi „Gata”.
+! Viteza rămâne la fel. Se schimbă însă toate vocile din film, nu doar una.
+
 ## Muzică de fundal | tool-music | muzica melodie cantec fundal refren
 1. Apasă „Muzică de fundal”, apoi „Alege melodia”.
 2. Alege cât de tare se aude față de filmare. 20–30% e bine dacă se și vorbește.
 3. Apasă „Gata”.
-- La „Mai multe opțiuni” alegi de la ce minut din melodie începe și când intră în filmare.
+- „Se aud ambele”: filmarea și muzica împreună.
+- „Vocile în față”: muzica scade singură când vorbește cineva și crește la loc în pauze.
+- „Doar muzica”: sunetul filmării nu se mai aude deloc.
+- La „Mai multe opțiuni” alegi de la ce minut din melodie începe, când intră în filmare, când se oprește și dacă începe încet.
 - Dacă melodia e mai scurtă decât filmul, o ia de la capăt.
 - La final, muzica scade singură.
-! Vrei doar muzică, fără sunetul filmării? Oprește-l din „Volum”.
+! Vrei două melodii, una după alta? A doua o pui cu „Adaugă un sunet”.
 ! Dacă pui filmul pe Facebook sau YouTube, o melodie cunoscută poate fi blocată din cauza drepturilor de autor.
+
+## Pune un sunet la un moment anume | tool-sfx | aplauze clopot efect sunet melodie doua adaug
+Aplauze când se taie tortul, un clopot, încă o melodie. Poți pune oricâte.
+1. Mergi pe bandă unde vrei să se audă.
+2. La „Sunet”, apasă „Adaugă un sunet”, apoi „Alege sunetul”.
+3. Alege cât de tare se aude. Apasă „Pornește” ca să verifici.
+4. Apasă „Gata”.
+- Îl vrei în alt loc? Mergi acolo pe bandă și apasă „Pune-l aici”.
+- La „Mai multe opțiuni” alegi ce parte din sunet se aude și cât ține.
+! Pe bandă, jos, vezi fiecare sunet ca o dungă colorată: muzica, sunetele adăugate și vocea ta.
+? Nu ai sunetul dorit: Lyra nu are sunete incluse. Poți folosi orice fișier MP3 sau WAV de pe calculator.
 
 ## Vorbește peste filmare | tool-voice | voce microfon inregistrez povestesc comentez
 1. Mergi pe bandă unde vrei să începi să vorbești.
 2. La „Sunet”, apasă „Vorbește peste filmare”.
-3. Apasă „Începe înregistrarea”. Filmarea pornește, iar tu vorbești.
-4. Apasă „Oprește înregistrarea”.
-5. Apasă „Pornește” ca să te asculți. Nu îți place? „Înregistrează din nou”.
-6. Apasă „Gata”.
-! Se păstrează o singură înregistrare. Dacă o faci din nou, o înlocuiește pe cea veche.
-? Lyra nu aude microfonul: în Windows deschide Setări, Confidențialitate, Microfon și dă voie aplicațiilor.
-
-## Îmbunătățește sunetul | tool-better | zgomot vant bazait clar voce slab
-- „Mai puțin zgomot”: scade vântul, bâzâitul și fâșâitul.
-- „Volum egal”: vocile încete se aud mai bine, iar cele tari nu mai sperie.
-! Diferența se aude doar cu „Ascultă cum iese” și în fișierul salvat, nu și când apeși „Pornește”.
-? Zgomotul foarte tare nu dispare de tot. Dacă nu se înțelege vocea, pune muzică în loc.
+3. Apasă „Începe înregistrarea”. Lyra numără trei, doi, unu, apoi filmarea pornește și vorbești.
+4. Uită-te la bara verde: dacă se mișcă, te aude.
+5. Apasă „Oprește înregistrarea”.
+6. Apasă „Pornește” ca să te asculți. Nu îți place? „Înregistrează din nou”.
+7. Apasă „Gata”.
+- „Curăță vocea”: scoate zgomotul din cameră și îți aduce vocea la un volum bun.
+- „Filmarea mai încet”: cât vorbești tu, filmarea și muzica se aud mai slab.
+- Poți vorbi în mai multe locuri. Pentru fiecare, folosește unealta din nou.
+- La „Mai multe opțiuni” schimbi când începe vocea.
+! Stai la o palmă de microfon, într-o cameră liniștită, cu fereastra închisă.
+? Bara nu se mișcă: în Windows deschide Setări, Confidențialitate, Microfon și dă voie aplicațiilor.
 
 ## Separă sunetul | tool-sep | mp3 extrag separ doar sunet melodie
 - Doar sunetul: un fișier MP3, pe care îl asculți oriunde.
+- Sunet fără pierderi: un fișier WAV, mare. E bun doar dacă îl prelucrează cineva mai departe.
 - Doar filmarea, fără sunet: un video mut.
 - Amândouă: două fișiere.
 ! Tăieturile tale se păstrează. Dacă ai scos ceva din filmare, lipsește și din MP3.
@@ -414,7 +496,7 @@ Situații din viață, de la început până la sfârșit. Caută-o pe a ta și 
 1. Pornește filmarea și notează minutele la care începe și se termină cântecul.
 2. La „Timp”, apasă „Păstrează intervale”.
 3. Scrie cele două minute și apasă „Gata”.
-4. Dacă se aude slab, deschide „Îmbunătățește sunetul” și pornește „Volum egal”.
+4. Dacă se aude slab sau cu zgomot, deschide „Îmbunătățește sunetul”. Lyra alege singură ce ajută.
 5. Salvează.
 
 ## Repar o filmare făcută seara | auto | seara noapte casa intunecat repar
@@ -439,12 +521,21 @@ Lyra lucrează și cu melodii, nu doar cu filmări.
 5. Salvează. Iese un fișier MP3.
 ! Pentru un ton de apel, păstrează 20–30 de secunde și pune „Început și sfârșit lin”.
 
+## Curăț sunetul unui interviu sau al unei amintiri | tool-better | interviu amintire bunic poveste casete vechi clar curat
+De exemplu bunicul care povestește, filmat cu telefonul.
+1. Deschide filmarea. La „Sunet”, apasă „Îmbunătățește sunetul”.
+2. Lasă ce a pornit Lyra și adaugă „Voci mai clare”.
+3. Compară cu „Înainte” și „După”, apoi apasă „Gata”.
+4. Dacă a tușit cineva sau a sunat telefonul, folosește „Sunet pe porțiuni” în locul acela.
+5. Dacă vrei și muzică, pune-o cu „Muzică de fundal” și alege „Vocile în față”.
+6. Salvează.
+
 ## Povestesc peste o filmare veche | tool-voice | poveste amintiri voce veche familie
 1. Deschide filmarea.
-2. La „Sunet”, apasă „Volum” și scade-l, ca să te auzi pe tine.
-3. Mergi la început și apasă „Vorbește peste filmare”.
-4. Spune cine sunt oamenii și ce se întâmplă.
-5. Apasă „Gata” și salvează.
+2. Mergi la început. La „Sunet”, apasă „Vorbește peste filmare”, apoi „Începe înregistrarea”.
+3. Spune cine sunt oamenii și ce se întâmplă. Filmarea se aude singură mai încet cât vorbești.
+4. Apasă „Oprește înregistrarea”, apoi „Gata”.
+5. Pentru alt loc din film, fă încă o înregistrare. La final, salvează.
 ! E un dar frumos pentru copii și nepoți.
 
 ## Pun filmarea pe Facebook sau YouTube | tool-shape | facebook youtube tiktok internet urc postez
@@ -487,7 +578,7 @@ Cum obții fișierul final, unde îl găsești și cum îl dai mai departe.
 - Imagine mai clară: contururile se văd mai bine.
 - Mai puțini purici: curăță punctele care joacă în imaginile filmate pe întuneric.
 - Fără pătrățele: netezește filmările micșorate prea tare, de exemplu cele de pe WhatsApp.
-- Sunet mai clar: mai puțin zgomot, voci mai tari.
+- Sunet mai bun: mai puțin zgomot, voci mai clare. Îl poți asculta înainte și după. Dacă l-ai reparat deja tu, Lyra nu mai întreabă.
 1. Uită-te la imaginea de probă și trage de bară. În stânga e înainte, în dreapta e după.
 2. Bifează sau debifează ce vrei.
 3. Apasă „Da, îmbunătățește” sau „Nu, las-o așa”.
@@ -562,8 +653,8 @@ E calculatorul ocupat, nu filmarea.
 
 ## Sunetul nu se potrivește cu imaginea | play | decalat sunet buze sincron
 1. Oprește și pornește din nou filmarea.
-2. Dacă tot nu se potrivește, salvează-o și uită-te la fișierul nou.
-! Dacă e decalat și în fișierul original, Lyra nu îl poate muta. Poți opri sunetul și pune muzică.
+2. Dacă tot nu se potrivește, așa e și fișierul original. La „Sunet”, deschide „Îmbunătățește sunetul” și apasă „Alte reparații”.
+3. La „Mută sunetul”, minus îl aduce mai devreme, plus mai târziu.
 
 ## Imaginea are dungi late pe margini | tool-shape | dungi margini goale estompat forma
 Apar când lipești filmări cu forme diferite, de exemplu una înaltă și una lată.
@@ -596,7 +687,9 @@ Ca să nu cauți degeaba. Pentru fiecare, ce poți face în loc.
 - Două filmări deodată pe ecran: nu. Poți pune doar o poză mică peste filmare.
 - Viteză diferită pentru o singură bucată: nu. Se schimbă tot filmul.
 - Înregistrarea ecranului: nu. Windows are pentru asta „Instrumentul de decupare”.
-- Muzică inclusă: nu. Folosește melodiile tale.
+- Muzică și sunete incluse: nu. Folosește fișierele tale.
+- Scoaterea ecoului dintr-o cameră goală: nu. „Voci mai clare” ajută puțin.
+- Scoaterea vocii dintr-o melodie, ca la karaoke: nu.
 - Postare pe internet: nu. Salvezi fișierul și îl pui tu unde vrei.
 - Repararea unui fișier stricat: nu. Copiază-l din nou de unde l-ai luat.
 
@@ -610,6 +703,7 @@ Cuvinte pe care le întâlnești când lucrezi cu filmări.
 - Original: filmarea ta, așa cum a fost făcută.
 - MP4: cel mai răspândit fel de video. Merge aproape peste tot.
 - MP3: cel mai răspândit fel de fișier cu sunet.
+- WAV: sunet păstrat fără nicio pierdere. Ocupă mult loc.
 - JPG: cel mai răspândit fel de poză.
 - MB și GB: cât loc ocupă un fișier. 1 GB are cam 1000 de MB.
 - Full HD: o imagine clară, obișnuită la telefoane și televizoare.
@@ -627,6 +721,9 @@ Cuvinte pe care le întâlnești când lucrezi cu filmări.
 - Filtru: o schimbare a culorilor pe toată filmarea.
 - Contrast: diferența dintre părțile deschise și cele închise.
 - Purici: puncte mici care joacă în imaginile întunecate.
+- Zgomot de fond: fâșâitul care se aude mereu, și când nu vorbește nimeni.
+- Bas: sunetele groase, ca toba mare.
+- Sunet spart: sunet înregistrat prea tare, care hârâie.
 - Lucrare: filmarea ta împreună cu tot ce ai schimbat la ea.
 
 ## Cum scrii timpul | times | timp minut secunda scriu zecime format
@@ -656,7 +753,9 @@ Nu ai nevoie de ele, dar te pot ajuta.
 - Un film din foarte multe bucăți se salvează mai încet și are nevoie de loc liber pe calculator cât lucrează.
 - Text peste imagine: 200 de litere. Titlu: 120.
 - O poză sau un titlu stă între 1 și 60 de secunde.
-- Volum: până la de două ori mai tare.
+- Volum: până la de două ori mai tare. Pentru o singură filmare din mai multe, de patru ori.
+- Sunete adăugate și înregistrări cu vocea ta: oricâte.
+- Mutarea sunetului: cel mult trei secunde.
 - Lumină, contrast, culoare și căldură: de la −5 la +5.
 - Înapoi: până la 200 de pași.
 
