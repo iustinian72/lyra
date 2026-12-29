@@ -1,0 +1,685 @@
+// The complete guide. Shown inside the app and turned into a page of its own by scripts/make-guide.js.
+// # chapter | id    ## entry | picture (a button name from demos.js) | other words people may search for
+// Then: plain lines are paragraphs, "1." steps, "-" options, "!" good to know, "?" when it does not work.
+const GHID = String.raw`
+# Începe de aici | start
+Ce e Lyra, cum arată și cum faci primul film. Dacă citești un singur capitol, citește-l pe acesta.
+
+## Ce este Lyra | lyra | program aplicatie despre
+Lyra este un program pentru calculator care taie, lipește și repară filmări. E gratuit, în română, și merge fără internet.
+E făcut pentru oameni care nu au mai lucrat niciodată cu filmări. Nu trebuie să știi nimic dinainte.
+- Poți tăia ce nu îți place dintr-o filmare.
+- Poți lipi mai multe filmări, ca să iasă una singură.
+- Poți adăuga text, poze, muzică și vocea ta.
+- Poți lumina o filmare întunecată sau îndrepta una culcată pe o parte.
+- Poți păstra doar sunetul, ca o melodie.
+! Filmarea ta originală nu se schimbă niciodată. Lyra face mereu un fișier nou. Orice ai apăsa, nu poți strica nimic.
+
+## Cele trei părți ale ecranului | step-edit | ecran arata unde orientare
+Sus sunt cei trei pași. În mijloc lucrezi. Jos sunt ajutorul și butonul de salvare.
+- Sus, stânga: „Deschide”, „Modifică”, „Salvează”. Pasul în care te afli e colorat. Poți apăsa oricând pe altul.
+- Sus, dreapta: „Aspect”, pentru scris mai mare și culori, și „Tutorial”.
+- Mijloc, stânga: filmarea ta, butonul „Pornește” și banda filmării.
+- Mijloc, dreapta: uneltele, adică tot ce poți face.
+- Jos: „Înapoi un pas”, Lyra, „Ce face?” și butonul verde „Salvează”.
+! „Înapoi un pas” apare doar după ce ai schimbat ceva. Până atunci nu e nimic de reparat.
+
+## Primul tău film, de la cap la coadă | choose-many | inceput pasi incep prima data exemplu
+Durează cam cinci minute. Ai nevoie doar de o filmare aflată deja pe calculator.
+1. Pornește Lyra de pe Desktop.
+2. Apasă „Alege un video sau o melodie”. Apare lista cu filmările tale, cele mai noi primele.
+3. Apasă pe filmarea dorită. Se deschide.
+4. Apasă „Pornește” și uită-te la ea. Apasă din nou ca să o oprești.
+5. În dreapta, apasă „Taie părți”.
+6. Pe bandă, apasă unde începe partea nedorită, apoi „Taie de aici”.
+7. Pe bandă, apasă unde se termină, apoi „Taie până aici”.
+8. Apasă „Gata”.
+9. Apasă butonul verde „Salvează”, apoi „Salvează acum”.
+10. Lyra te întreabă dacă vrei o calitate mai bună. Alege ce vrei. Fișierul nou apare pe Desktop.
+! Dacă te încurci la un pas, apasă pe Lyra. Te duce ea la butonul potrivit.
+
+## Banda filmării | timeline | banda timeline linie poze liniute
+Banda de sub filmare este toată filmarea, întinsă de la stânga la dreapta. Începutul e în stânga, sfârșitul în dreapta.
+- Linia albă groasă arată unde te afli.
+- Apasă oriunde pe bandă ca să sari în acel loc.
+- Liniuțele albe de jos sunt sunetul. Înalte înseamnă voce sau muzică. Foarte mici înseamnă liniște.
+- Dacă ai mai multe filmări, liniile albe subțiri arată unde se lipesc, iar numele fiecăreia e scris pe ea.
+- Partea cu dungi e tăiată și nu se mai vede în film.
+
+## Cum găsești o unealtă | find | gasesc buton caut unealta sertar grupe
+Sunt 22 de unelte, dar nu trebuie să le ții minte.
+- Vezi întâi cele patru folosite cel mai des: „Taie părți”, „Lista de filmări”, „Scrie un text” și „Muzică de fundal”.
+- Deasupra lor e o căsuță. Scrie ce vrei cu cuvintele tale, de exemplu „e prea întunecat” sau „pun un cântec”. Apare unealta potrivită.
+- Dedesubt, la „Alte unelte”, sunt cinci sertare: Filmări, Timp, Imagine, Adaugă și Sunet. Apasă pe unul ca să vezi ce e în el. „Înapoi” te duce la lista scurtă.
+! Poți scrie fără diacritice. „Intunecat” și „întunecat” dau același rezultat.
+
+## Gata și Renunță | ok | gata renunta pastrez confirm
+Orice unealtă ai deschide, jos are aceleași două butoane.
+- „Gata” păstrează schimbarea și te duce înapoi la unelte.
+- „Renunță” închide unealta și lasă totul cum era.
+! Până nu apeși „Gata”, schimbarea este doar o încercare. O vezi pe filmare, dar nu e păstrată.
+
+## Trei feluri de a afla ce face un buton | what | explica buton ajutor intreb
+- „Ce face?”: îl apeși, apoi apeși pe orice buton. Se deschide o fereastră cu o mică animație și o explicație. Nu se schimbă nimic.
+- „Vezi cum”: e în colțul fiecărei unelte deschise și arată cum se folosește.
+- Lyra: apeși pe ea și scrii întrebarea ta. Îți răspunde, te duce pas cu pas la buton și poate citi răspunsul cu voce tare.
+
+## Cine este câinele din program | lyra | caine catel cocker poze album
+Este Lyra, un cocker spaniel de culoarea caramelului. Stă jos, pe fiecare ecran, și te ajută când o apeși.
+1. Apasă pe Lyra și caută „Cine ești tu?”.
+2. Apasă „Vezi pozele Lyrei”.
+3. Apasă pe o poză mică, ca să o vezi mare.
+! Pe primul ecran e în fiecare zi altă poză cu ea. Pozele sunt desenate pixel cu pixel.
+
+# Adu filmările pe calculator | aduc
+Lyra lucrează cu fișiere aflate pe calculator. Aici afli cum le aduci de pe telefon, cameră sau stick.
+
+## De pe un telefon Android, cu cablul | choose | telefon samsung android cablu usb copiez
+1. Leagă telefonul la calculator cu cablul de încărcare.
+2. Deblochează telefonul. Trage cu degetul de sus în jos și apasă pe mesajul despre USB.
+3. Alege „Transfer fișiere”.
+4. Pe calculator, deschide „Acest PC” și apasă de două ori pe numele telefonului.
+5. Deschide memoria telefonului, apoi folderul „DCIM”, apoi „Camera”.
+6. Apasă pe filmare cu butonul din dreapta al mouse-ului și alege „Copiere”.
+7. Deschide „Videoclipuri”, apasă cu butonul din dreapta pe un loc gol și alege „Lipire”.
+8. Așteaptă să se termine. Abia apoi scoate cablul.
+? Telefonul nu apare: încearcă alt cablu. Unele cabluri doar încarcă și nu pot trimite fișiere.
+
+## De pe iPhone, cu cablul | choose | iphone apple cablu copiez
+1. Leagă telefonul la calculator și deblochează-l.
+2. Pe telefon apare întrebarea dacă ai încredere în acest calculator. Apasă „Încredere”.
+3. Pe calculator, deschide „Acest PC”, apoi „Apple iPhone”.
+4. Intră în „Internal Storage”, apoi în „DCIM”.
+5. Copiază filmarea în „Videoclipuri”.
+! Filmările noi de pe iPhone pot fi într-un format mai rar. Lyra le deschide, dar prima dată le pregătește câteva clipe.
+
+## Din WhatsApp sau din email | choose | whatsapp web email descarc primit
+1. Pe calculator, deschide WhatsApp Web sau emailul.
+2. Găsește mesajul cu filmarea și apasă pe semnul de descărcare, o săgeată în jos.
+3. Fișierul ajunge în „Descărcări”.
+4. În Lyra, apasă „Alege un video sau o melodie”. Filmarea e printre primele din listă.
+! Filmările trimise pe WhatsApp sunt micșorate și se văd mai slab. Dacă poți, adu originalul cu cablul.
+
+## De pe un card, o cameră sau un stick | choose | camera card stick sd usb memorie
+1. Pune cardul sau stickul în calculator.
+2. Deschide-l din „Acest PC” și găsește filmările. La camere sunt de obicei în „DCIM” sau „PRIVATE”.
+3. Copiază-le în „Videoclipuri”.
+4. Scoate stickul doar după ce s-a terminat copierea.
+! Poți deschide o filmare direct de pe stick, cu „Caută în alt loc”. Dar dacă scoți stickul, Lyra nu o mai găsește.
+
+## Nu apare în listă | choose | lista lipseste nu vad fisier gasesc
+Lista arată filmările din Videoclipuri, Desktop, Descărcări, Imagini și Muzică, și din folderele aflate în ele.
+1. Apasă „Arată mai multe”, dacă ai multe fișiere.
+2. Dacă tot nu e acolo, apasă „Caută în alt loc” și alege folderul în care ai pus-o.
+! Poți și să tragi fișierul cu mouse-ul peste fereastra Lyra. Se deschide imediat.
+
+## Direct din Windows | folder | dreapta mouse deschide cu explorer
+1. Găsește filmarea în folderul ei.
+2. Apasă pe ea cu butonul din dreapta al mouse-ului.
+3. Alege „Deschide cu Lyra”. În Windows 11 apasă întâi „Afișați mai multe opțiuni”.
+! Merge și cu mai multe filmări deodată. Alege-le ținând apăsată tasta Ctrl. Lyra le lipește una după alta.
+
+## Ce fel de fișiere merg | c-video | format mp4 mov avi mp3 jpg heic tip
+- Filmări: MP4, MOV, AVI, WMV, MKV, WEBM, MPG, 3GP, MTS și multe altele.
+- Melodii: MP3, WAV, M4A, WMA, OGG, FLAC, AAC.
+- Poze: JPG, PNG, WEBP, BMP, HEIC.
+! Unele formate vechi sunt pregătite înainte să se deschidă. Vezi o bară care se umple. Se întâmplă doar prima dată.
+? Filmele cumpărate sau închiriate sunt protejate la copiere. Se văd doar în aplicația din care provin.
+
+# Uneltele pentru filmări și timp | filmari
+Aduni, așezi, tai și legi filmările. Sunt uneltele de care ai nevoie cel mai des.
+
+## Lipește mai multe filmări | choose-many | lipesc unesc multe impreuna adaug combin
+Din prima pagină alegi toate filmările deodată și iese una singură.
+1. Pe prima pagină, apasă „Lipește mai multe filmări”.
+2. Apasă pe fiecare filmare, în ordinea în care vrei să meargă. Pe fiecare apare un număr.
+3. Ai greșit una? Apasă din nou pe ea și numărul dispare.
+4. Apasă „Adaugă”.
+- Poți amesteca filmări și poze.
+- Poți alege până la 1000 deodată. Pe celelalte le adaugi apoi din „Lista de filmări”.
+! Prima filmare hotărăște forma imaginii. Dacă una e filmată în picioare și alta culcat, părțile goale se umplu cu imaginea estompată.
+
+## Lista de filmări | tool-clips | ordine adaug scot mut lista aranjez
+Aici vezi toate filmările, una sub alta, în ordinea în care merg.
+- Ca să schimbi ordinea, trage o filmare mai sus sau mai jos cu mouse-ul. Sau folosește săgețile de lângă ea.
+- Ca să adaugi altele, apasă „Adaugă filmări”. Apar la sfârșit, apoi le muți unde vrei.
+- Ca să scoți una, apasă ✕ lângă ea. Fișierul de pe calculator rămâne.
+- La poze, minus și plus schimbă câte secunde stau pe ecran, între 1 și 60.
+! Trebuie să rămână cel puțin o filmare. De aceea ultima nu se poate scoate.
+
+## Taie părți | tool-cut | tai scot sterg mijloc reclama greseala
+E unealta principală. Scoate oricâte bucăți, din toate filmările, fără să ieși din ea.
+1. Apasă „Taie părți”.
+2. Pornește filmarea și oprește-o unde începe partea nedorită. Sau apasă pe bandă.
+3. Apasă butonul roșu „Taie de aici”.
+4. Mergi unde se termină partea nedorită.
+5. Apasă „Taie până aici”. Partea primește dungi și apare în listă, cu un număr.
+6. Repetă pentru câte părți vrei.
+7. Apasă „Gata”.
+- Apasă pe numărul unei tăieturi ca să îi potrivești începutul și sfârșitul.
+- Triunghiul de lângă ea îți arată cum se leagă filmarea după tăiere.
+- ✕ o pune la loc.
+! Ai început o tăietură și te-ai răzgândit? Apasă ✕ lângă „Taie până aici”.
+
+## Taie exact unde vrei | cut-mark | precis exact fin zecime lupa zoom
+Uneori vrei să tai chiar înainte de un cuvânt. Ai mai multe feluri de a nimeri locul.
+- Lupa cu plus mărește banda. Sub ea apare o bară, pe care o tragi ca să mergi mai încolo.
+- „−1 s” și „+1 s” mută o secundă. Săgețile mici mută o zecime de secundă.
+- Apasă pe numărul tăieturii. La „Pas” alegi „10 sec.”, „1 secundă” sau „Foarte fin”, apoi folosești minus și plus.
+- Poți trage cu mouse-ul de marginile albastre ale tăieturii.
+- Poți scrie timpul în căsuță, de exemplu 0:45,3. Asta înseamnă 45 de secunde și trei zecimi.
+! Uită-te la liniuțele de sunet. Locul în care sunt mici, între două cuvinte, e cel mai bun loc de tăiat.
+
+## Taie începutul sau sfârșitul | cut-before | inceput sfarsit capat inainte dupa
+1. În „Taie părți”, apasă „Alte feluri de a tăia”.
+2. Mergi unde vrei să înceapă filmarea și apasă „Taie ce e înainte”.
+3. Mergi unde vrei să se termine și apasă „Taie ce e după”.
+! Dacă ai mai multe filmări, se taie doar din filmarea în care te afli. Celelalte rămân întregi.
+
+## Găsește pauzele | cut-quiet | pauze liniste tacere automat vorbeste
+Lyra ascultă filmarea și găsește singură locurile în care nu se aude nimic mai mult de o secundă.
+1. În „Taie părți”, apasă „Alte feluri de a tăia”, apoi „Găsește pauzele”.
+2. Așteaptă puțin. Pauzele apar în listă și pe bandă, cu dungi.
+3. Apasă ✕ lângă cele pe care vrei să le păstrezi.
+4. Apasă „Gata”.
+! E foarte bună pentru o povestire sau o lecție filmată.
+? Nu găsește nimic: dacă în fundal e muzică sau vânt, nu există liniște adevărată. Taie de mână.
+
+## Păstrează intervale | tool-keep | interval minute timpi scriu pastrez bucati
+Când știi minutele, e mai rapid să le scrii. Rămâne doar ce ai scris, lipit într-un singur film.
+1. La „Alte unelte”, apasă „Timp”, apoi „Păstrează intervale”.
+2. Scrie de unde începe, de exemplu 0:45, și până unde merge, de exemplu 4:56.
+3. Pentru altă bucată, apasă „Încă un rând”.
+4. Apasă „Gata”.
+- Nu trebuie să pui două puncte. Scrii 456 și Lyra face din el 4:56.
+- Bucățile se lipesc în ordinea scrisă. Poți pune sfârșitul înaintea începutului.
+- „Timpul de acum” scrie singur minutul la care s-a oprit filmarea.
+- Poți lipi o listă întreagă: 0:45-4:56, 7:10-8:30. Lyra face singură rândurile.
+? Scrie cu roșu „Filmarea ține doar…”: ai scris un minut care nu există în filmare.
+
+## Scurtează | tool-trim | scurt scurtez singura parte incepe termina
+Păstrează o singură bucată, de undeva până undeva.
+1. La „Timp”, apasă „Scurtează”.
+2. Potrivește începutul cu minus și plus, sau trage de marginea albastră din stânga.
+3. Potrivește sfârșitul la fel.
+4. Apasă „Gata”.
+- „Pune-l aici” folosește locul în care ai oprit filmarea.
+! Vrei să scoți ceva din mijloc? Folosește „Taie părți”. „Scurtează” taie doar capetele.
+
+## Viteză | tool-speed | repede incet accelerez lent rapid
+Filmarea merge mai repede sau mai încet. Vocile nu devin subțiri sau groase.
+- De 2 ori mai încet: pentru un gol, o săritură, un salut.
+- Puțin mai încet sau puțin mai repede: abia se simte.
+- De 2 ori sau de 4 ori mai repede: pentru un drum lung sau o rețetă.
+! Viteza se aplică întregului film, nu doar unei bucăți.
+
+## Tranziții | tool-trans | trecere efect intre topire lin
+Tranziția este felul în care o filmare trece în următoarea. Ai 20 de feluri.
+1. Ai nevoie de cel puțin două bucăți: două filmări, sau una din care ai tăiat ceva la mijloc.
+2. La „Filmări”, apasă „Tranziții”.
+3. Apasă pe una. O vezi imediat pe filmarea ta.
+4. Apasă „Gata”.
+- „Topire” este cea mai liniștită și merge aproape oriunde.
+- „Prin negru” e bună când se schimbă locul sau ziua.
+- „Surpriză” pune de fiecare dată alta.
+- La „Mai multe opțiuni” alegi cât țin și poți pune una diferită într-un singur loc.
+! În timpul unei tranziții, cele două filmări se suprapun. De aceea filmul iese puțin mai scurt.
+
+## Ecran cu titlu | tool-card | titlu generic inceput final multumesc
+Un ecran colorat, cu scris mare, la început sau la sfârșit.
+1. La „Filmări”, apasă „Ecran cu titlu”.
+2. Scrie titlul, de exemplu „Botezul Mariei, iunie 2026”.
+3. Alege „La început” sau „La sfârșit”.
+4. Apasă „Gata”.
+- La „Mai multe opțiuni” alegi culoarea și câte secunde stă. La început stă cinci.
+! Poți face și două: un titlu la început și „Vă mulțumim” la sfârșit.
+
+## Început și sfârșit lin | tool-fade | fade negru treptat lin apare
+Filmul apare încet din negru și dispare încet în negru. Sunetul face la fel.
+1. La „Timp”, apasă „Început și sfârșit lin”.
+2. Lasă „Da, lin” și apasă „Gata”.
+! E cel mai simplu fel de a face un film să pară îngrijit.
+
+# Uneltele pentru imagine | imagine
+Îndrepți, luminezi și potrivești ce se vede.
+
+## Lumină și culoare | tool-light | intunecat luminos culoare contrast cald rece palid
+1. La „Imagine”, apasă „Lumină și culoare”.
+2. Apasă „Potrivește singur”. Lyra se uită la filmare și alege ea.
+3. Apasă „Vezi cum era” ca să compari, apoi apasă din nou.
+4. Dacă vrei altfel, folosește minus și plus.
+5. Apasă „Gata”.
+- Lumina: mai luminos sau mai întunecat.
+- Contrast: diferența dintre părțile deschise și cele închise.
+- Culoare: mai vie sau mai ștearsă.
+- Căldură: spre galben, ca seara, sau spre albastru, ca iarna.
+! Cu mai multe filmări, „Potrivește singur” o reglează pe fiecare separat. Cea întunecată primește mai multă lumină.
+? O filmare făcută aproape în întuneric se luminează, dar nu devine ca ziua. Ce nu s-a filmat nu se poate recupera.
+
+## Rotește | tool-rot | culcat parte stramb intors drept oglinda invers
+Pentru filmări care stau pe o parte sau cu capul în jos.
+1. La „Imagine”, apasă „Rotește”.
+2. Apasă „Spre dreapta” sau „Spre stânga” până stă drept.
+3. Apasă „Gata”.
+- „Ca în oglindă” schimbă stânga cu dreapta. E util când scrisul apare invers.
+! Dacă ai mai multe filmări, se rotesc toate. Dacă doar una stă strâmb, rotește-o și salveaz-o separat, apoi lipește fișierul nou lângă celelalte.
+
+## Taie marginile | tool-crop | margini deget decupez apropii colt
+Scoate ce nu vrei să se vadă pe margini, sau apropie imaginea.
+1. La „Imagine”, apasă „Taie marginile”.
+2. Trage de colțuri sau folosește plus la „Sus”, „Jos”, „Stânga”, „Dreapta”.
+3. Rămâne doar partea luminoasă. Apasă „Gata”.
+! Cu cât tai mai mult, cu atât imaginea e mai puțin clară. Taie doar cât e nevoie.
+
+## Filtre | tool-filter | alb negru vechi sepia efect cald rece
+Schimbă toată atmosfera dintr-o apăsare. Fiecare filtru îți arată cum iese pe filmarea ta.
+- Cald, Rece, Viu și Blând: schimbă puțin culorile.
+- Alb-negru și Contrast: fără culori, simplu sau mai puternic.
+- Sepia și Film vechi: ca o fotografie de demult.
+! Alege „Fără” ca să scoți filtrul.
+
+## Forma imaginii | tool-shape | telefon televizor facebook tiktok patrat inalt lat
+- Lat: pentru televizor, calculator și YouTube.
+- Înalt: pentru telefon, TikTok și povești.
+- Pătrat: pentru Facebook și Instagram.
+- Portret: puțin mai înalt decât lat.
+- Cum e filmată: nu schimbă nimic.
+! Imaginea nu se taie și nu se turtește. Părțile goale se umplu cu o copie estompată.
+
+## Fă o poză | tool-photo | poza fotografie captura cadru imprim
+1. La „Imagine”, apasă „Fă o poză”.
+2. Pornește filmarea și oprește-o la momentul dorit.
+3. Cu minus și plus mergi puțin înapoi sau înainte, până când toți au ochii deschiși.
+4. Apasă „Salvează poza”. Apare pe Desktop, ca fișier JPG.
+! Poza arată ca filmarea de acum, cu lumina, textele și filtrele tale.
+
+# Uneltele pentru text, poze și sunet | adaug
+Pui ceva peste filmare sau schimbi ce se aude.
+
+## Scrie un text | tool-text | text scriu mesaj nume data urare litere
+1. Apasă „Scrie un text”.
+2. Scrie mesajul. Îl vezi imediat pe filmare.
+3. Trage textul cu mouse-ul oriunde vrei. Sau alege „Sus”, „La mijloc” sau „Jos”.
+4. Alege mărimea.
+5. Apasă „Gata”.
+- La „Mai multe opțiuni” alegi culoarea: alb, galben sau pe fond alb.
+- Tot acolo, la „Când”: „Mereu”, „Început” sau „Final”, câte cinci secunde, ori „De aici”, din locul în care te afli.
+- La „De aici” scrii și câte secunde stă.
+! Pentru mai multe texte, folosește unealta de mai multe ori.
+? Textul nu se vede bine: alege „Pe fond alb”. Se citește pe orice imagine.
+
+## Pune o imagine | tool-logo | sigla logo poza colt peste
+1. La „Adaugă”, apasă „Pune o imagine”, apoi „Alege imaginea”.
+2. Trage imaginea unde vrei și alege mărimea.
+3. Apasă „Gata”.
+! Imaginea stă pe ecran tot filmul. Pentru o poză pe tot ecranul, câteva secunde, adaug-o din „Lista de filmări”.
+
+## Ascunde o zonă | tool-hide | ascund fata numar masina blur estompez acopar
+1. La „Adaugă”, apasă „Ascunde o zonă”.
+2. Trage pătratul peste ce vrei să ascunzi. Schimbă-i mărimea din colțuri.
+3. Pornește filmarea și verifică dacă rămâne acoperit tot timpul.
+4. Apasă „Gata”.
+! Pătratul stă pe loc. Dacă persoana se mișcă, fă-l destul de mare ca să o acopere peste tot.
+
+## Volum | tool-vol | tare incet mut sunet opresc
+- Minus: mai încet. Plus: mai tare, până la de două ori mai tare.
+- „Oprește sunetul”: filmarea devine mută.
+! Pornește filmarea ca să auzi diferența înainte să apeși „Gata”.
+? Unealta „Volum” nu apare: filmarea ta nu are deloc sunet. Poți pune muzică sau vocea ta.
+
+## Muzică de fundal | tool-music | muzica melodie cantec fundal refren
+1. Apasă „Muzică de fundal”, apoi „Alege melodia”.
+2. Alege cât de tare se aude față de filmare. 20–30% e bine dacă se și vorbește.
+3. Apasă „Gata”.
+- La „Mai multe opțiuni” alegi de la ce minut din melodie începe și când intră în filmare.
+- Dacă melodia e mai scurtă decât filmul, o ia de la capăt.
+- La final, muzica scade singură.
+! Vrei doar muzică, fără sunetul filmării? Oprește-l din „Volum”.
+! Dacă pui filmul pe Facebook sau YouTube, o melodie cunoscută poate fi blocată din cauza drepturilor de autor.
+
+## Vorbește peste filmare | tool-voice | voce microfon inregistrez povestesc comentez
+1. Mergi pe bandă unde vrei să începi să vorbești.
+2. La „Sunet”, apasă „Vorbește peste filmare”.
+3. Apasă „Începe înregistrarea”. Filmarea pornește, iar tu vorbești.
+4. Apasă „Oprește înregistrarea”.
+5. Apasă „Pornește” ca să te asculți. Nu îți place? „Înregistrează din nou”.
+6. Apasă „Gata”.
+! Se păstrează o singură înregistrare. Dacă o faci din nou, o înlocuiește pe cea veche.
+? Lyra nu aude microfonul: în Windows deschide Setări, Confidențialitate, Microfon și dă voie aplicațiilor.
+
+## Îmbunătățește sunetul | tool-better | zgomot vant bazait clar voce slab
+- „Mai puțin zgomot”: scade vântul, bâzâitul și fâșâitul.
+- „Volum egal”: vocile încete se aud mai bine, iar cele tari nu mai sperie.
+! Diferența se aude doar cu „Ascultă cum iese” și în fișierul salvat, nu și când apeși „Pornește”.
+? Zgomotul foarte tare nu dispare de tot. Dacă nu se înțelege vocea, pune muzică în loc.
+
+## Separă sunetul | tool-sep | mp3 extrag separ doar sunet melodie
+- Doar sunetul: un fișier MP3, pe care îl asculți oriunde.
+- Doar filmarea, fără sunet: un video mut.
+- Amândouă: două fișiere.
+! Tăieturile tale se păstrează. Dacă ai scos ceva din filmare, lipsește și din MP3.
+
+# Rețete | retete
+Situații din viață, de la început până la sfârșit. Caută-o pe a ta și urmează pașii.
+
+## Film de la nuntă, din mai multe filmări | choose-many | nunta botez petrecere eveniment
+1. Copiază toate filmările într-un folder din „Videoclipuri”.
+2. În Lyra, apasă „Lipește mai multe filmări” și alege-le în ordine.
+3. Cu „Taie părți”, scoate ce nu trebuie: pereți, podele, spate de scaune.
+4. La „Filmări”, pune „Tranziții”, „Topire”.
+5. Pune un „Ecran cu titlu”: numele mirilor și data.
+6. La „Timp”, pune „Început și sfârșit lin”.
+7. Salvează ca „Video obișnuit”.
+! Lucrează pe rând. Totul se păstrează singur, așa că poți continua mâine.
+
+## Film de ziua cuiva, din poze | slideshow | aniversare zi nastere poze album prezentare
+1. Strânge pozele într-un folder din „Imagini”.
+2. Pe prima pagină, apasă „Film din poze”.
+3. Apasă pe poze în ordinea dorită, apoi „Adaugă”.
+4. Apasă „Aleg o melodie” și alege una. Pozele se potrivesc după lungimea ei.
+5. Pune un „Ecran cu titlu”: „La mulți ani, mamă!”.
+6. Uită-te la film, apoi salvează.
+! O poză stă prea puțin? O schimbi din „Lista de filmări”, cu plus.
+
+## Trimit filmarea nepoților, pe WhatsApp | c-small | whatsapp nepoti trimit telefon mesaj
+1. Taie partea importantă. Filmările scurte se trimit cel mai ușor.
+2. Apasă „Salvează” și alege „Video mai mic”.
+3. Apasă „Salvează acum”.
+4. Deschide WhatsApp Web și conversația dorită.
+5. Apasă pe semnul de adăugare, alege fotografii și videoclipuri, apoi fișierul de pe Desktop.
+
+## O trimit prin email | c-mail | email gmail yahoo atasament mare
+1. Scurtează filmarea. Trebuie să țină cel mult opt minute.
+2. Apasă „Salvează”, apoi „Alte feluri de fișier”.
+3. Alege „Pentru email” și apasă „Salvează acum”.
+4. În email, apasă pe agrafă și alege fișierul de pe Desktop.
+! Cu cât filmarea e mai scurtă, cu atât se vede mai bine. Sub un minut și jumătate arată aproape ca originalul.
+
+## O pun pe un stick, pentru televizor | where | televizor stick usb tv smart
+1. Pune stickul în calculator.
+2. Apasă „Salvează” și lasă „Video obișnuit”.
+3. La „Unde”, apasă „Alt loc…” și alege stickul.
+4. Apasă „Salvează acum” și așteaptă până scrie „Gata, e salvat”.
+5. Scoate stickul în siguranță și pune-l în televizor.
+? Televizorul nu o vede: formatează un stick mai mic, de cel mult 32 GB, sau încearcă altă mufă USB. Formatarea șterge tot ce e pe stick.
+
+## Scot reclamele dintr-o emisiune | tool-cut | reclame emisiune televizor inregistrare publicitate
+1. Deschide înregistrarea și apasă „Taie părți”.
+2. Mergi pe bandă până vezi prima reclamă. Mărește banda cu lupa.
+3. „Taie de aici” la începutul reclamelor, „Taie până aici” când reîncepe emisiunea.
+4. Fă la fel pentru celelalte.
+5. Apasă „Gata” și salvează.
+
+## Păstrez doar cântecul copilului de la serbare | tool-keep | serbare copil cantec scoala parte
+1. Pornește filmarea și notează minutele la care începe și se termină cântecul.
+2. La „Timp”, apasă „Păstrează intervale”.
+3. Scrie cele două minute și apasă „Gata”.
+4. Dacă se aude slab, deschide „Îmbunătățește sunetul” și pornește „Volum egal”.
+5. Salvează.
+
+## Repar o filmare făcută seara | auto | seara noapte casa intunecat repar
+1. Deschide filmarea. La „Imagine”, apasă „Lumină și culoare”.
+2. Apasă „Potrivește singur”, apoi „Gata”.
+3. Apasă „Salvează”, apoi „Salvează acum”.
+4. Când Lyra întreabă de calitate, bifează „Mai puțini purici” și uită-te la imaginea de probă.
+5. Apasă „Da, îmbunătățește”.
+
+## Fac o melodie dintr-o filmare de la concert | c-audio | concert melodie mp3 cantec extrag
+1. Deschide filmarea și taie vorbele de la început și de la sfârșit.
+2. Apasă „Salvează”, apoi „Alte feluri de fișier”.
+3. Alege „Doar sunetul” și apasă „Salvează acum”.
+4. Fișierul MP3 apare pe Desktop.
+
+## Tai și lipesc melodii | tool-cut | melodie mp3 tai ton apel sonerie
+Lyra lucrează și cu melodii, nu doar cu filmări.
+1. Apasă „Alege un video sau o melodie” și alege melodia.
+2. În loc de imagine vezi sunetul, ca niște linii.
+3. Folosește „Taie părți” la fel ca la filmări.
+4. La „Lista de filmări” poți adăuga alte melodii.
+5. Salvează. Iese un fișier MP3.
+! Pentru un ton de apel, păstrează 20–30 de secunde și pune „Început și sfârșit lin”.
+
+## Povestesc peste o filmare veche | tool-voice | poveste amintiri voce veche familie
+1. Deschide filmarea.
+2. La „Sunet”, apasă „Volum” și scade-l, ca să te auzi pe tine.
+3. Mergi la început și apasă „Vorbește peste filmare”.
+4. Spune cine sunt oamenii și ce se întâmplă.
+5. Apasă „Gata” și salvează.
+! E un dar frumos pentru copii și nepoți.
+
+## Pun filmarea pe Facebook sau YouTube | tool-shape | facebook youtube tiktok internet urc postez
+1. La „Imagine”, apasă „Forma imaginii”. Alege „Lat” pentru YouTube, „Pătrat” pentru Facebook, „Înalt” pentru TikTok.
+2. Salvează ca „Video obișnuit”.
+3. Deschide site-ul în browser, apasă pe butonul de postare și alege fișierul de pe Desktop.
+! Lyra nu postează nimic în locul tău și nu folosește internetul.
+
+## O filmare foarte lungă | tool-keep | lunga ore mare camera supraveghere
+1. Deschide filmarea. Dacă e foarte lungă, așteaptă până apar pozele pe bandă.
+2. Dacă știi minutele, folosește „Păstrează intervale”. E cel mai rapid.
+3. Dacă nu, folosește „Taie părți” și mărește banda.
+4. Salvează. La o oră de film poate dura destul de mult, mai ales pe un calculator vechi.
+! Poți folosi calculatorul între timp. Nu închide Lyra și lasă laptopul în priză.
+
+# Salvează și trimite | salvez
+Cum obții fișierul final, unde îl găsești și cum îl dai mai departe.
+
+## Cum salvezi | save-now | salvez export gata termin
+1. Apasă butonul verde „Salvează”.
+2. Alege felul de fișier. Dacă nu știi, lasă „Video obișnuit”.
+3. Schimbă numele, dacă vrei.
+4. Alege locul. Dacă nu alegi nimic, ajunge pe Desktop.
+5. Apasă „Salvează acum”.
+6. Răspunde la întrebarea despre calitate.
+7. Așteaptă până scrie „Gata, e salvat”.
+- „Vezi rezultatul” pornește fișierul nou.
+- „Deschide folderul” ți-l arată pe calculator.
+- „Înapoi la modificări” te lasă să mai schimbi ceva și să salvezi din nou.
+
+## Ce fel de fișier alegi | c-video | tip fel mic mare 4k obisnuit maxima
+- Video obișnuit: bun aproape mereu. Merge pe calculator, telefon și televizor.
+- Video mai mic: pentru WhatsApp. Se trimite repede.
+- Pentru email: sub 20 MB, ca să încapă în mesaj. Apare la filmări de cel mult opt minute.
+- Doar sunetul: un fișier MP3.
+- Calitate maximă: apare doar la filmările foarte mari, 4K. Fișierul iese și el foarte mare.
+
+## Întrebarea despre calitate | was | calitate imbunatatesc clar purici patratele
+Înainte să salveze un video sau un sunet, Lyra măsoară câteva momente și îți spune ce a observat.
+- Imagine mai clară: contururile se văd mai bine.
+- Mai puțini purici: curăță punctele care joacă în imaginile filmate pe întuneric.
+- Fără pătrățele: netezește filmările micșorate prea tare, de exemplu cele de pe WhatsApp.
+- Sunet mai clar: mai puțin zgomot, voci mai tari.
+1. Uită-te la imaginea de probă și trage de bară. În stânga e înainte, în dreapta e după.
+2. Bifează sau debifează ce vrei.
+3. Apasă „Da, îmbunătățește” sau „Nu, las-o așa”.
+! Dacă filmarea arată deja bine, Lyra îți spune asta. Culorile și conținutul rămân la fel.
+
+## Unde găsești fișierul | folder | unde gasesc salvat desktop pierdut nume
+Fișierul are numele filmării și un cuvânt în paranteză. De exemplu, „Nunta (modificat)”.
+- La „Desktop”: îl vezi după ce închizi sau micșorezi ferestrele.
+- La „Videoclipuri”: e în folderul „Lyra”.
+- La „Alt loc…”: în folderul ales de tine.
+! Lyra nu înlocuiește niciodată un fișier existent. Dacă numele e luat, adaugă un număr.
+
+## Cât durează | stop | dureaza mult timp incet astept
+Depinde de cât de lungă e filmarea și de cât de nou e calculatorul. Lyra îți arată cât mai e.
+- O filmare de câteva minute e gata de obicei în câteva minute sau mai repede.
+- Îmbunătățirea calității face salvarea mai lungă.
+- „Oprește salvarea” o întrerupe. Modificările tale rămân.
+! Închide celelalte programe dacă vrei să meargă mai repede.
+
+## Continui altă dată | save | maine continui pastrez recent lucru
+Nu trebuie să termini azi. Lyra păstrează singură tot ce faci, după fiecare pas.
+1. Închide aplicația când vrei.
+2. Data viitoare, apasă „Da, continuă”.
+3. Sau alege lucrarea din „Lucrări recente”, pe prima pagină.
+! Nu muta, nu redenumi și nu șterge filmările originale până nu ai terminat. Lyra are nevoie de ele.
+
+# Când ceva nu merge | repar
+Caută ce vezi pe ecran sau ce ți se întâmplă.
+
+## Am greșit ceva | undo | gresit repar inapoi anulez
+- Imediat după greșeală: „Înapoi un pas”. Fiecare apăsare repară încă o schimbare.
+- Te-ai întors prea mult: „Înainte”.
+- Vrei să scoți doar o schimbare mai veche: sub filmare, la „Ce ai schimbat”, apasă „Anulează” lângă ea.
+- Vrei să o corectezi, nu să o scoți: apasă pe numele ei, lângă creion.
+! Dacă ai făcut multe schimbări, vezi doar ultimele trei. Apasă „Încă…” ca să apară toate.
+
+## „Fișierul acesta nu se poate deschide” | cancel | stricat damaged nu deschide eroare
+De obicei fișierul a fost copiat doar pe jumătate.
+1. Verifică dacă merge pe telefon sau pe camera de unde vine.
+2. Copiază-l din nou și așteaptă până se termină de tot.
+3. Încearcă iar.
+? Nu merge nici pe telefon: filmarea este stricată. Lyra nu o poate repara.
+
+## „Nu mai găsesc fișierul” | folder | lipseste mutat sters redenumit stick
+Filmarea a fost mutată, redenumită sau era pe un stick scos.
+1. Pune fișierul înapoi unde era, cu același nume. Sau conectează stickul.
+2. Deschide din nou lucrarea.
+! Dacă lipsește doar una dintre mai multe filmări, Lyra o scoate și păstrează restul.
+
+## „Nu mai e loc pe calculator” | where | loc plin disc spatiu memorie
+1. Golește Coșul de reciclare de pe Desktop.
+2. Mută filmările mari pe un stick.
+3. Sau salvează direct pe un stick: la „Unde”, apasă „Alt loc…”.
+! Modificările tale nu se pierd. Poți salva după ce ai făcut loc.
+
+## „Nu pot salva în locul acesta” | where | drepturi scriu salvez locul blocat
+Windows nu lasă programele să scrie în unele foldere, iar unele stickuri sunt blocate la scriere.
+1. La „Unde”, apasă „Desktop”.
+2. Apasă „Salvează acum”.
+
+## Se vede sacadat | play | sacadat incet blocheaza greu
+E calculatorul ocupat, nu filmarea.
+1. Închide celelalte programe, mai ales browserul.
+2. Așteaptă un minut după ce deschizi o filmare mare.
+! Fișierul salvat merge bine, chiar dacă aici se vede sacadat.
+
+## Nu se aude nimic | tool-vol | nu aud sunet boxe casti
+1. Verifică sunetul calculatorului, jos în dreapta, lângă ceas.
+2. Verifică dacă boxele sau căștile sunt pornite.
+3. La „Sunet”, deschide „Volum” și vezi dacă nu e oprit.
+? „Volum” nu apare: filmarea a fost făcută fără sunet.
+
+## Sunetul nu se potrivește cu imaginea | play | decalat sunet buze sincron
+1. Oprește și pornește din nou filmarea.
+2. Dacă tot nu se potrivește, salvează-o și uită-te la fișierul nou.
+! Dacă e decalat și în fișierul original, Lyra nu îl poate muta. Poți opri sunetul și pune muzică.
+
+## Imaginea are dungi late pe margini | tool-shape | dungi margini goale estompat forma
+Apar când lipești filmări cu forme diferite, de exemplu una înaltă și una lată.
+- Alege altă formă pentru tot filmul, din „Forma imaginii”.
+- Sau lipește doar filmări făcute la fel: toate cu telefonul culcat.
+
+## Lyra s-a închis singură | save | inchis blocat curent pierdut crash
+1. Deschide din nou aplicația.
+2. Apasă „Da, continuă”. Totul e cum l-ai lăsat.
+! O salvare întreruptă trebuie pornită din nou. Modificările rămân.
+
+## „Windows v-a protejat PC-ul” | ok | windows protejat smartscreen instalare avertisment
+Fereastra albastră apare la instalare, pentru că programul nu are semnătură digitală plătită.
+1. Gândește-te de unde ai fișierul. Continuă doar dacă ai încredere în cine ți l-a dat.
+2. Apasă „Mai multe informații”.
+3. Apasă „Executare oricum”.
+
+## Scrisul e prea mic sau mă dor ochii | look | mic mare ochi intunecat ochelari
+1. Sus în dreapta, apasă „Aspect”.
+2. Alege „Mare” sau „Foarte mare”.
+3. Pentru seară, alege „Întunecat”.
+
+# Ce nu face Lyra | nuface
+Ca să nu cauți degeaba. Pentru fiecare, ce poți face în loc.
+
+## Ce nu poate și ce faci în loc | cancel | nu poate lipseste subtitrare stabilizare internet
+- Subtitrări automate: nu. Poți scrie texte de mână, cu „Scrie un text”.
+- Oprirea tremuratului: nu. Taie părțile cele mai mișcate.
+- Ascunderea unei fețe care se mișcă: pătratul stă pe loc. Fă-l mai mare.
+- Două filmări deodată pe ecran: nu. Poți pune doar o poză mică peste filmare.
+- Viteză diferită pentru o singură bucată: nu. Se schimbă tot filmul.
+- Înregistrarea ecranului: nu. Windows are pentru asta „Instrumentul de decupare”.
+- Muzică inclusă: nu. Folosește melodiile tale.
+- Postare pe internet: nu. Salvezi fișierul și îl pui tu unde vrei.
+- Repararea unui fișier stricat: nu. Copiază-l din nou de unde l-ai luat.
+
+# Cuvinte explicate | cuvinte
+Cuvinte pe care le întâlnești când lucrezi cu filmări.
+
+## Cuvinte despre filmări | c-video | ce inseamna cuvant definitie dictionar
+- Fișier: o filmare, o poză sau o melodie păstrată pe calculator.
+- Folder: un dosar în care stau fișiere.
+- Desktop: ecranul de început al calculatorului, cu pictograme.
+- Original: filmarea ta, așa cum a fost făcută.
+- MP4: cel mai răspândit fel de video. Merge aproape peste tot.
+- MP3: cel mai răspândit fel de fișier cu sunet.
+- JPG: cel mai răspândit fel de poză.
+- MB și GB: cât loc ocupă un fișier. 1 GB are cam 1000 de MB.
+- Full HD: o imagine clară, obișnuită la telefoane și televizoare.
+- 4K: o imagine foarte mare, cu multe detalii. Ocupă mult loc.
+- A edita: a modifica. Același lucru cu a tăia, a lipi, a schimba.
+- A exporta: la alte programe, numele pentru salvarea filmului.
+
+## Cuvinte din Lyra | what | ce inseamna cuvant buton lyra
+- Banda: filmarea întinsă sub imagine, de la început la sfârșit.
+- Unealtă: un lucru pe care îl poți face, de exemplu „Rotește”.
+- Sertar: un grup de unelte, de exemplu „Sunet”.
+- Interval: o bucată, de la un minut până la altul.
+- Tăietură: partea care dispare din film.
+- Tranziție: trecerea de la o filmare la alta.
+- Filtru: o schimbare a culorilor pe toată filmarea.
+- Contrast: diferența dintre părțile deschise și cele închise.
+- Purici: puncte mici care joacă în imaginile întunecate.
+- Lucrare: filmarea ta împreună cu tot ce ai schimbat la ea.
+
+## Cum scrii timpul | times | timp minut secunda scriu zecime format
+- 0:45 înseamnă 45 de secunde.
+- 4:56 înseamnă 4 minute și 56 de secunde.
+- 1:02:03 înseamnă o oră, 2 minute și 3 secunde.
+- 0:45,3 înseamnă 45 de secunde și trei zecimi.
+- 45 înseamnă 45 de secunde.
+- 456 înseamnă 4:56, iar 12345 înseamnă 1:23:45. Ultimele două cifre sunt mereu secundele.
+! Poți folosi și punct în loc de două puncte: 4.56 e același lucru cu 4:56.
+
+# Bine de știut | bine
+Taste, numere, siguranță și instalare.
+
+## Taste folositoare | play | taste tastatura spatiu ctrl scurtaturi
+Nu ai nevoie de ele, dar te pot ajuta.
+- Bara de spațiu: pornește și oprește filmarea.
+- Săgeata stânga și dreapta: mută puțin, dacă ai apăsat întâi pe bandă.
+- Ctrl și Z: înapoi un pas.
+- Ctrl și Y: înainte.
+- Esc: închide fereastra de ajutor.
+- Ctrl și rotița mouse-ului, pe bandă: mărește sau micșorează banda.
+
+## Cât de mult se poate | step | limite cat maxim numar
+- Filmări alese deodată: 1000. Într-un film pot fi și mai multe, dacă le adaugi pe rând.
+- Intervale lipite dintr-o listă: 500.
+- Un film din foarte multe bucăți se salvează mai încet și are nevoie de loc liber pe calculator cât lucrează.
+- Text peste imagine: 200 de litere. Titlu: 120.
+- O poză sau un titlu stă între 1 și 60 de secunde.
+- Volum: până la de două ori mai tare.
+- Lumină, contrast, culoare și căldură: de la −5 la +5.
+- Înapoi: până la 200 de pași.
+
+## Siguranță și intimitate | save | internet privat sigur date virus trimite
+- Lyra nu folosește deloc internetul. Nimic nu pleacă de pe calculatorul tău.
+- Nu cere cont, parolă sau adresă de email.
+- Nu are reclame și nu costă nimic.
+- Folosește microfonul doar când apeși „Începe înregistrarea”.
+- Codul programului e public, sub licența GPL-2.0. Oricine îl poate verifica.
+
+## Instalare, actualizare, dezinstalare | ok | instalez actualizez sterg dezinstalez versiune
+- Merge pe Windows 10 și Windows 11, pe 64 de biți. Nu merge pe telefon, tabletă sau Mac.
+- Instalare: apasă de două ori pe „Instaleaza-Lyra.exe”.
+- Actualizare: închide Lyra și pornește noul fișier de instalare. Lucrările tale rămân.
+- Dezinstalare: Setări, Aplicații, Lyra, Dezinstalare. Filmările tale nu se șterg.
+
+## Sfaturi ca să filmezi mai bine | tool-photo | filmez sfaturi telefon tremura lumina
+O filmare bună are nevoie de puține reparații.
+- Ține telefonul culcat, dacă vrei să vezi filmarea la televizor.
+- Ține-l cu două mâini, cu coatele lipite de corp.
+- Stai cu lumina în spatele tău, nu în fața ta.
+- Apropie-te cu pași, nu cu mărirea de pe ecran.
+- Lasă două secunde înainte și după ce se întâmplă ceva. Ai de unde tăia.
+- Șterge lentila cu o cârpă moale. E cel mai simplu sfat și ajută cel mai mult.
+`;
+const GUIDE = (() => { const out = []; let c, e; for (const l of GHID.trim().split('\n')) { const m = /^(##?|\d+\.|[-!?]) (.*)$/.exec(l); if (!l.trim()) continue; if (m?.[1] === '#') { const [name, id] = m[2].split(' | '); out.push(c = { id, name, intro: '', items: [] }); e = null; } else if (m?.[1] === '##') { const [t, demo, words] = m[2].split(' | '); c.items.push(e = { id: `${c.id}-${c.items.length + 1}`, t, demo, words: words || '', body: [] }); } else if (!e) c.intro += (c.intro ? ' ' : '') + l; else { const k = !m ? 'p' : /\d/.test(m[1]) ? 'ol' : { '-': 'ul', '!': 'tip', '?': 'fix' }[m[1]], x = m ? m[2] : l, last = e.body.at(-1); (k === 'ol' || k === 'ul') && last?.k === k ? last.l.push(x) : e.body.push({ k, l: [x] }); } } return out; })();

@@ -1,0 +1,41 @@
+// Load this file into Lyra-macheta.html from the browser console, then call: await runTests()  (about 20 seconds, clears the mockup's saved state)
+window.runTests = async () => {
+  const out = [], ok = (n, c, x = '') => out.push((c ? 'ok   ' : 'FAIL ') + n + (c ? '' : ' ' + JSON.stringify(x))), wait = ms => new Promise(r => setTimeout(r, ms));
+  const C = q => { const e = document.querySelector(q); if (!e) { out.push('FAIL missing ' + q); return; } e.click(); }, id = i => C(`[data-id="${i}"]`), near = (a, b) => Math.abs(a - b) < .2;
+  const seen = new Set();
+  const audit = where => { for (const b of selfCheck()) ok(where + ' self-check', false, b);
+    for (const e of document.querySelectorAll('button,input,[role=slider]')) { const r = e.getBoundingClientRect(); if (r.width && r.height < 55.5) seen.add(where + ': small target ' + (e.dataset.id || e.dataset.act || e.id) + ' ' + Math.round(r.height)); if (e.scrollWidth > e.clientWidth + 2 && e.dataset.id !== 'timeline') seen.add(where + ': text cut ' + (e.dataset.id || e.dataset.act)); }
+    for (const e of document.querySelectorAll('body *')) if (e.childNodes.length && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && e.offsetParent && parseFloat(getComputedStyle(e).fontSize) < 20) seen.add(where + ': small text ' + e.textContent.slice(0, 30));
+    if (document.documentElement.scrollHeight > innerHeight + 1) seen.add(where + ': page scrolls'); for (const q of ['main', '.body', '.dialog', '.help']) { const m = document.querySelector(q); if (m && m.scrollHeight > m.clientHeight + 2) seen.add(`${where}: ${q} scrolls by ${m.scrollHeight - m.clientHeight}`); }
+    const ly = document.querySelector('.lyra-btn .lyra').getBoundingClientRect(); for (const b of document.querySelectorAll('#app button:not(.lyra-btn)')) { const r = b.getBoundingClientRect(); if (r.left < ly.right && r.right > ly.left && r.top < ly.bottom && r.bottom > ly.top) seen.add(where + ': Lyra covers ' + (b.dataset.id || b.dataset.act)); } };
+
+  // tutorial, start to finish, with other work open beforehand
+  localStorage.removeItem(KEY); Object.assign(S, { works: {}, recents: [], saved: [], file: null, seen: true, lesson: 0, tut: null, tool: null }); closeDialog(); go('open');
+  id('choose'); audit('picker'); id('pick-bunica'); id('tool-vol'); C('[data-id=vol] [data-d="1"]'); id('ok'); const mine = JSON.stringify(S.works);
+  id('tutorial'); audit('lesson menu'); C('[data-act=lesson][data-v="0"]'); id('choose'); ok('tutorial blocks other buttons', !S.dialog);
+  id('lyra'); id('help-close'); id('choose'); id('pick-munte'); id('play'); await wait(300); id('play'); id('tool-trim');
+  for (let i = 0; i < 3; i++) C('[data-id=start] [data-d="1"]'); ok('trim start moved', near(S.draft.a, 3), S.draft); audit('tutorial trim'); id('ok'); ok('trim shortens', near(total(), 45), total()); id('undo'); ok('undo restores', near(total(), 48), total());
+  id('save'); id('save-now'); await wait(6500); ok('tutorial finishes', !S.tut && !!document.querySelector('.happy'), S.tut); ok('own work untouched', JSON.stringify(S.works) === mine, S.works); C('[data-act=tut-done]');
+  id('tutorial'); C('[data-act=lesson][data-v="4"]'); ok('lesson 5 starts alone', !!document.querySelector('.bubble') && near(total(), 42), total()); C('[data-act=tut-exit]'); ok('leaving remembers lesson', S.lesson === 4 && JSON.stringify(S.works) === mine);
+
+  // every tool, alone and combined
+  id('step-open'); audit('open'); id('choose'); id('pick-munte'); audit('edit');
+  id('tool-cut'); audit('cut'); ok('cut default', near(S.draft.a, 16) && near(S.draft.b, 24), S.draft); id('ok'); ok('cut removes 8s', near(total(), 40), total()); ok('plays across the gap', near(sourceAt(17).t, 25), sourceAt(17));
+  id('tool-trim'); for (let i = 0; i < 80; i++) C('[data-id=start] [data-d="1"]'); ok('start cannot pass end', near(S.draft.b - S.draft.a, 1), S.draft); id('undo'); ok('undo inside a tool is one press', near(S.draft.b - S.draft.a, 2), S.draft); id('cancel'); ok('cancel changes nothing', near(total(), 40), total());
+  id('tool-crop'); audit('crop'); for (let i = 0; i < 40; i++) C('[data-id=crop] [data-k=l][data-d="1"]'); ok('crop keeps 30%', near(1 - S.draft.l - S.draft.r, .3), S.draft); id('undo'); id('ok'); const f1 = frame('munte', live()); id('tool-rot'); audit('rot'); id('rot-r'); id('ok'); const f2 = frame('munte', live()); ok('rotate swaps sides', near(f1.w, f2.h) && near(f1.h, f2.w), [f1, f2]);
+  id('tool-vol'); audit('vol'); id('mute'); id('ok'); ok('mute', volume() === 0); id('tool-join'); audit('join'); C('[data-act=join][data-v=bunica]'); id('ok'); ok('join adds 36s', near(total(), 76), total()); id('tool-trim'); C('[data-id=start] [data-d="1"]'); id('ok'); ok('trim after join', near(total(), 75), total()); audit('edit with 6 changes');
+  ok('every change listed', document.querySelectorAll('.chip').length === W().edits.length); C('[data-act=drop][data-v="0"]'); ok('drop one change', near(total(), 83), total()); id('undo'); ok('undo the drop', near(total(), 75), total()); let n = 0; while (W().hist.length && n++ < 50) id('undo'); ok('undo all the way back', near(total(), 48) && !W().edits.length); ok('undo says nothing to do', document.querySelector('[data-id=undo]').disabled);
+  id('tool-join'); C('[data-act=join][data-v=bunica]'); id('ok'); id('tool-trim'); for (let i = 0; i < 60; i++) C('[data-id=start] [data-d="1"]'); id('ok'); C('[data-act=drop][data-v="0"]'); ok('never empty', total() >= 1, total());
+  // saving
+  id('save'); audit('save'); const nm = freeName('video'); id('save-now'); audit('saving'); id('stop'); ok('stop keeps edits', S.screen === 'save' && !S.saved.includes(nm), S.screen); id('save-now'); await wait(5600); ok('saved', S.screen === 'done' && S.saved.includes(nm)); audit('done'); ok('next name differs', freeName('video') !== nm, freeName('video')); id('watch'); await wait(200); ok('watch plays', S.playing); id('folder'); audit('folder'); C('[data-act=close]');
+  id('back-edit'); id('tool-sep'); audit('sep'); C('[data-act=sep][data-v=both]'); id('ok'); await wait(5600); ok('separate makes two files', S.job.names.length === 2 && S.screen === 'done', S.job.names);
+  // audio only, damaged file, sideways clip
+  id('another'); audit('open with recents'); id('choose'); id('pick-cantec'); audit('audio'); ok('audio hides picture tools', !document.querySelector('[data-id=tool-crop],[data-id=tool-rot]')); id('save'); ok('audio saves as mp3', S.choice === 'audio' && freeName(S.choice).endsWith('mp3')); audit('audio save');
+  id('step-open'); id('choose'); C('[data-act=broken]'); audit('damaged'); ok('damaged file explained', !!document.querySelector('.worried')); C('.dialog [data-act=choose]'); id('pick-pisica'); ok('sideways clip is upright-shaped', frame('pisica', []).w === 720); audit('sideways');
+  // help
+  id('lyra'); audit('help'); const inp = document.querySelector('#hs'); for (const [q, want] of [['muzică', 'separ'], ['am gresit', 'gresit'], ['whatsapp', 'trimit'], ['unde e salvat', 'unde'], ['stramb', 'rotesc']]) { inp.value = q; inp.dispatchEvent(new Event('input', { bubbles: true })); const got = document.querySelector('#asks .ask')?.dataset.v; ok('search ' + q, got === want, got); }
+  id('help-close'); for (const k of Object.keys(TOPICS)) { openHelp(k); if (!document.querySelector('.answer')) ok('topic ' + k, false); const s = document.querySelector('[data-act=show]'); if (s) { s.click(); const b = document.querySelector('.bubble').getBoundingClientRect(), t = document.querySelector(`[data-id="${TOPICS[k].show}"]`).getBoundingClientRect(); if (b.left < 0 || b.top < 0 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1) ok('bubble on screen ' + k, false, b); if (b.left < t.right && b.right > t.left && b.top < t.bottom && b.bottom > t.top && k !== 'modific') ok('bubble covers target ' + k, false); C('[data-act=spot-ok]'); } else closeHelp(); }
+  // coming back after closing the app
+  id('tool-rot'); id('rot-l'); id('ok'); ok('autosaved', JSON.parse(localStorage.getItem(KEY)).works.pisica.edits.length === 1);
+  return { failed: out.filter(x => x.startsWith('FAIL')), passed: out.filter(x => x.startsWith('ok')).length, layout: [...seen] };
+};

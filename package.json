@@ -1,0 +1,57 @@
+{
+  "name": "lyra-editor-video",
+  "productName": "Lyra",
+  "version": "2.4.0",
+  "description": "Editor video și audio gratuit, foarte ușor de folosit, în limba română.",
+  "author": "Lyra",
+  "license": "GPL-2.0-only",
+  "private": true,
+  "type": "commonjs",
+  "main": "main/index.js",
+  "engines": { "node": ">=22.12" },
+  "scripts": {
+    "setup": "node scripts/get-ffmpeg.js",
+    "start": "electron .",
+    "assets": "electron scripts/make-assets.js",
+    "guide": "node scripts/make-guide.js Ghid-Lyra.html",
+    "test": "node --test test/engine.test.js",
+    "test:app": "node --test --test-concurrency=2 test/main.test.js test/tools.test.js test/looks.test.js test/help.test.js",
+    "dist": "electron-builder --win nsis --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "playwright-core": "1.66.1"
+  },
+  "build": {
+    "appId": "ro.lyra.editorvideo",
+    "productName": "Lyra",
+    "copyright": "GPL-2.0-only",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main/**/*", "ui/**/*", "assets/**/*", "LICENSE", "NOTICE.md", "package.json"],
+    "extraResources": [{ "from": "ffmpeg", "to": "ffmpeg" }],
+    "electronLanguages": ["ro", "en-US"],
+    "electronFuses": {
+      "runAsNode": false,
+      "enableCookieEncryption": true,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true
+    },
+    "win": { "icon": "build/icon.png", "target": "nsis" },
+    "nsis": {
+      "include": "build/installer.nsh",
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "Lyra",
+      "runAfterFinish": true,
+      "installerLanguages": ["ro_RO"],
+      "language": "1048",
+      "artifactName": "Instaleaza-Lyra.${ext}",
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}

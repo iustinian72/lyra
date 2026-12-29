@@ -1,0 +1,2 @@
+<!doctype html><meta charset="utf-8"><title>Lyra moods</title><link rel="stylesheet" href="lyra.css"><style>body{margin:0;background:#EEF3F6;font:20px sans-serif;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:20px;text-align:center}.lyra{height:250px}</style>
+<body><script src="lyra.js"></script><script>for(const m of ['idle','idle tilt','alert','fetch','happy','worried','lie'])document.body.insertAdjacentHTML('beforeend',`<div><div class="lyra ${m}">${lyraSVG()}</div>${m}</div>`)</script>
