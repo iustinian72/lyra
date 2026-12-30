@@ -32,13 +32,15 @@ function hear(parts) {
   for (let k = 12; k < 230; k++) { let near = 0; for (let j = k - 3; j <= k + 3; j++) near += q[j] / 7; geo += Math.abs(db(q[k]) - db(near)); bins++; } const rough = geo / bins; // noise is smooth from tone to tone, music is not
   // Hiss is judged above 370 Hz and by the usual tone of every band, so hum and wind are not taken for it.
   const hiss = db(2 * edges.slice(4).reduce((s, [lo, hi]) => { const k0 = Math.round(lo * N / RATE), k1 = Math.round(hi * N / RATE); return s + pick(q.subarray(k0, k1 + 1), .5) * (k1 - k0 + 1); }, 0)), noisy = hiss > -61 && gap > 9 && rough < 0.75;
+  // The hiss of a tape is as strong in high tones as in the middle ones, and the same everywhere. A fan or a street is not.
+  const calmest = parts.length < 2 ? [0] : level.map((_, i) => { const n = all.length / parts.length, l = all.slice(Math.round(i * n), Math.round((i + 1) * n)).map(p => span(p, 4000, 14000, N)).filter(x => db(x) > -95); return db(pick(l, .1)); }), tape = noisy && per(q, [7000, 12000]) > per(q, [1000, 2000]) - 6 && Math.max(...calmest) - Math.min(...calmest) < 5;
   let hum = 0, windy = false; if (long.length) {
     const lp = long.map(p => span(p, 40, 8000, L)), lq = pick(lp, .3), calm = long.filter((_, i) => lp[i] <= lq), s = mean(calm), at = k => k * L / RATE, peak = h => { const c = Math.round(at(h)); let p = 0; for (let k = c - 1; k <= c + 1; k++) p = Math.max(p, s[k]); const near = []; for (let k = 4; k <= 8; k++) near.push(s[c - k] ?? 0, s[c + k]); return db(2.5 * p) > -68 && calm.every(l => db(Math.max(l[c - 1], l[c], l[c + 1])) > db(p) - 6) ? db(p) - db(pick(near, .6)) : 0; }; // hum never stops and never changes; a low note does
     const score = g => { const h = [1, 2, 3, 5].map(k => peak(g * k)); return h.filter(x => x > 13).length > 1 ? h.reduce((x, y) => x + Math.max(0, y), 0) : 0; }, h50 = score(50), h60 = score(60); hum = gap > 9 && (h50 || h60) ? (h50 >= h60 ? 50 : 60) : 0;
     const w = mean(long.filter((_, i) => span(long[i], 12, 110, L) >= pick(long.map(p => span(p, 12, 110, L)), .7))), deep = db(2 * span(w, 12, 50, L)); windy = !hum && deep > -44 && deep > db(2 * span(w, 56, 110, L)) && deep > db(2 * span(w, 200, 4000, L)) - 6;
   }
   const each = level.map(loudest).filter(x => x > -60), dull = loud > -55 && gap > 25 && db(span(f, 2500, 6000, N)) < db(span(f, 200, 1000, N)) - 34;
-  return { loud: Math.round(loud * 10) / 10, floor: Math.round(floor), gap: Math.round(gap), rough: Math.round(rough * 10) / 10, side, burst, nf, bn, noisy, hum, windy, dull, faint: loud < -33, uneven: each.length > 1 && Math.max(...each) - Math.min(...each) > 10 };
+  return { loud: Math.round(loud * 10) / 10, floor: Math.round(floor), gap: Math.round(gap), rough: Math.round(rough * 10) / 10, side, burst, nf, bn, noisy, tape, hum, windy, dull, faint: loud < -33, uneven: each.length > 1 && Math.max(...each) - Math.min(...each) > 10 };
 }
 
 /* ---------- repairing ---------- */

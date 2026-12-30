@@ -336,7 +336,7 @@ Nu trebuie să știi ce are filmarea. Lyra o ascultă și îți spune.
 ? Vocea sună ca printr-o țeavă: ai ales prea mult. La „Fără zgomot de fond”, alege „Puțin”.
 
 ## Ce face fiecare reparație | fixes | zgomot vant bazait pocnituri spart ureche claritate egal
-Primele trei se văd mereu. Celelalte sunt la „Alte reparații”.
+Primele trei se văd mereu. Celelalte sunt la „Alte reparații”. Pentru casete vechi există o unealtă separată, „Repară o casetă veche”.
 - „Fără zgomot de fond”: scoate fâșâitul, ventilatorul, traficul. Lyra măsoară chiar zgomotul din filmarea ta. Alegi „Puțin”, „Potrivit” sau „Mult”.
 - „Voci mai clare”: cuvintele se înțeleg mai ușor.
 - „Volum egal”: ce e încet se aude mai bine, iar ce e tare nu mai sperie.
@@ -441,6 +441,86 @@ Aplauze când se taie tortul, un clopot, încă o melodie. Poți pune oricâte.
 - Amândouă: două fișiere.
 ! Tăieturile tale se păstrează. Dacă ai scos ceva din filmare, lipsește și din MP3.
 
+# Casete vechi | casete
+O casetă de acum treizeci de ani fâșâie, are goluri și sună înfundat. Aici afli cum o aduci pe calculator și cum o repari.
+
+## Ce pățește o casetă cu anii | tool-tape | banda uzura stricaciuni magnetica varsta
+Sunetul stă pe o bandă subțire, acoperită cu un praf magnetic. Praful se tocește, banda se îndoaie și casetofonul adaugă și el zgomot.
+- Fâșâitul: se aude la fel de tare de la început până la sfârșit, și când nu vorbește nimeni.
+- Golurile: sunetul dispare pentru o clipă, apoi revine. Banda e roasă sau murdară acolo.
+- Sunetul înfundat: sunetele înalte s-au tocit primele, de aceea vorbele par neclare.
+- Pocniturile și pârâiturile: lovituri scurte, de la praf sau de la curent.
+- Bâzâitul: un sunet gros și continuu, făcut de casetofon.
+- Tremuratul: muzica se leagănă, fiindcă motorul nu trage banda la fel de repede tot timpul.
+- Viteza greșită: vocile sunt prea subțiri sau prea groase.
+! Lyra repară o copie. Caseta și fișierul tău rămân cum sunt.
+
+## Cum aduci caseta pe calculator | choose | cablu copiez casetofon calculator digitizez inregistrez recorder
+Ai nevoie de un casetofon care merge și de un cablu cu două mufe mici, ca la căști. Se găsește la orice magazin de electronice.
+1. Curăță capul casetofonului cu un bețișor de urechi și puțin spirt. Așteaptă să se usuce.
+2. Derulează caseta până la capăt și înapoi, ca banda să se întindă.
+3. Leagă ieșirea de căști a casetofonului la intrarea de microfon a calculatorului.
+4. Pune volumul casetofonului pe la jumătate.
+5. Pe calculator, deschide programul „Recorder” sau „Înregistrare sunet” din Windows și apasă pe înregistrare.
+6. Pornește caseta și las-o să meargă până la capăt. Apoi oprește înregistrarea.
+7. Deschide fișierul în Lyra.
+! Ascultă primele secunde înainte să copiezi toată caseta. Dacă hârâie, dă casetofonul mai încet.
+? Calculatorul nu are intrare de microfon: cere la magazin o placă de sunet pe USB. Costă puțin.
+? Nu mai ai casetofon: multe ateliere foto copiază casete audio și video pe un stick.
+
+## Repară caseta | tool-tape | caseta restaurez curat fasait vhs reparatie
+Lyra ascultă toată caseta, nu doar începutul. Așa află exact cum sună fâșâitul ei.
+1. Deschide fișierul cu sunetul casetei. Merge și un film de pe o casetă video.
+2. La „Sunet”, apasă „Repară o casetă veche”.
+3. Așteaptă. Lyra îți arată cât a ascultat, apoi îți spune ce a găsit și pornește singură ce ajută.
+4. Apasă „Înainte”, apoi „După”. Se aude același loc.
+5. Apasă „Ascultă alt loc” și compară din nou. Lyra te duce întâi la locurile cele mai stricate.
+6. Apasă „Gata”. Cât scrie „Repar caseta…”, se aude încă varianta veche.
+7. Salvează ca de obicei.
+! O casetă de o oră și jumătate se ascultă și se repară în câteva minute. Pe un calculator vechi durează mai mult. Poți face altceva între timp.
+? Lyra spune că nu aude stricăciuni de casetă: folosește „Îmbunătățește sunetul”. Acolo sunt reparațiile pentru filmări obișnuite.
+
+## Fâșâitul | tape-noise | fasait susur constant tot timpul zgomot fond
+Fâșâitul unei casete ține la fel de tare. Lyra îl măsoară în toate pauzele și scoate exact atât, din fiecare ton în parte. Dacă pe casetă sunt mai multe înregistrări, fiecare cu fâșâitul ei, Lyra observă singură unde se schimbă.
+- „Puțin”: rămâne un fâșâit slab. Sună cel mai natural și e bun pentru muzică.
+- „Potrivit”: fâșâitul aproape nu se mai aude. Începe cu acesta.
+- „Mult”: liniște în pauze. Bun pentru voci, dacă fâșâitul e foarte tare.
+? Vocea sună ca de sub apă: alege „Puțin”.
+
+## Golurile | tape-gaps | gol dispare intrerupt lipseste banda roasa
+Unde banda s-a depărtat de casetofon, slăbește și fâșâitul. Așa găsește Lyra golurile și află cât sunet lipsește.
+- Dacă sunetul doar s-a slăbit, Lyra îl aduce la loc.
+- Dacă lipsește numai într-o ureche, îl ia din cealaltă.
+- Dacă a dispărut de tot pentru o clipă, îl continuă din sunetul de lângă.
+! Un gol mai lung de un sfert de secundă nu se poate umple. Un cuvânt care lipsește cu totul nu mai e nicăieri pe bandă.
+
+## Sunetul înfundat | tape-treble | infundat surd neclar inalte limpede
+„Sunet mai limpede” ridică sunetele înalte tocite de timp, dar numai pe cele care se mai aud peste fâșâit.
+! Ce s-a pierdut de tot de pe bandă nu mai vine înapoi. Vorbele se înțeleg mai bine, dar nu va suna ca o înregistrare nouă.
+
+## Pocnituri, bâzâit, tremurat, volum | more | pocnituri paraituri bazait tremura volum incet
+Sunt la „Alte reparații”. Dacă Lyra aude una dintre ele, o aduce sus și scrie lângă ea „recomandat”.
+- „Fără pocnituri și pârâituri”: scoate loviturile scurte și umple locul lor.
+- „Fără bâzâit”: scoate tonul gros al casetofonului. Vocile groase rămân întregi.
+- „Fără tremurat”: îndreaptă muzica ce se leagănă regulat. La voci se aude rar.
+- „Volum potrivit”: aduce o casetă înregistrată prea încet la un volum normal.
+? Se aude doar într-o parte: Lyra pune singură sunetul în ambele urechi.
+
+## Viteza casetei | pace | viteza repede incet subtire groasa pitici ton
+Un casetofon cu baterii slabe înregistra prea încet. Pus pe altul, totul merge prea repede și vocile sunt subțiri.
+1. La „Repară o casetă veche”, apasă „Alte reparații”.
+2. La „Viteza casetei”, apasă minus dacă vocile sunt prea subțiri și plus dacă sunt prea groase.
+3. Apasă „După” ca să asculți. Oprește-te când recunoști vocea.
+! Dacă pe casetă s-a înregistrat și bâzâitul curentului, Lyra află singură viteza bună și o potrivește.
+! Se schimbă și durata. O casetă încetinită ține puțin mai mult.
+
+## Verifică să nu dispară și vocea | twin2 | verific scos dispare voce pierd
+1. La „Repară o casetă veche”, apasă „Alte reparații”.
+2. Sus apare și „Ce am scos”. Apasă pe el.
+3. Trebuie să auzi doar fâșâit și pocnituri.
+? Auzi și cuvinte: alege „Puțin” la „Fără fâșâit”.
+? Auzi puțin din voce exact unde era un gol: e normal. Acolo Lyra a pus sunet la loc.
+
 # Rețete | retete
 Situații din viață, de la început până la sfârșit. Caută-o pe a ta și urmează pașii.
 
@@ -529,6 +609,15 @@ De exemplu bunicul care povestește, filmat cu telefonul.
 4. Dacă a tușit cineva sau a sunat telefonul, folosește „Sunet pe porțiuni” în locul acela.
 5. Dacă vrei și muzică, pune-o cu „Muzică de fundal” și alege „Vocile în față”.
 6. Salvează.
+
+## Salvez vocea bunicii de pe o casetă | tool-tape | bunica bunic voce amintire caseta familie
+1. Adu caseta pe calculator. Găsești pașii în capitolul „Casete vechi”.
+2. Deschide fișierul în Lyra.
+3. La „Sunet”, apasă „Repară o casetă veche” și așteaptă să asculte toată caseta.
+4. Compară cu „Înainte” și „După”, apoi apasă „Gata”.
+5. Cu „Taie părți”, scoate începutul gol și pauzele lungi.
+6. Apasă „Salvează” și pune fișierul pe un stick, pentru toată familia.
+! Păstrează și fișierul nereparat. Peste câțiva ani poate va exista o reparație și mai bună.
 
 ## Povestesc peste o filmare veche | tool-voice | poveste amintiri voce veche familie
 1. Deschide filmarea.

@@ -29,7 +29,7 @@
   function moment(list, t, J) { const st = starts(list, J); let i = st.length - 1; while (i > 0 && t < st[i] - 1e-6) i--; const at = k => { const s = list[k]; return { i: k, seg: s, id: s.id, start: st[k], t: s.a + Math.min(Math.max(t - st[k], 0), s.b - s.a) }; }; if (i < 0) return null; const l = at(i), j = J?.[i]; if (j && t - st[i] < j.d) { l.from = at(i - 1); l.p = 1 - (t - st[i]) / j.d; l.type = j.type; } return l; }
   function slice(list, x, y) { const out = []; let p = 0; for (const s of list) { const n = s.b - s.a, a = Math.max(x - p, 0), b = Math.min(y - p, n); if (b - a > .001) out.push({ id: s.id, u: s.u, a: s.a + a, b: s.a + b }); p += n; } return out; }
   const ranges = (list, x, y) => slice(list, x, y).map(({ u, a, b }) => ({ u, a, b }));
-  const last = (edits, k) => edits.filter(e => e.k === k).at(-1), volume = edits => last(edits, 'vol')?.v ?? 100, speed = edits => last(edits, 'speed')?.v ?? 1;
+  const last = (edits, k) => edits.filter(e => e.k === k).at(-1), volume = edits => last(edits, 'vol')?.v ?? 100, speed = edits => (last(edits, 'speed')?.v ?? 1) * (last(edits, 'tape')?.pace || 1);
   const fadeTime = (edits, T) => last(edits, 'fade') ? Math.min(1, T / 3) : 0; // T: finished length, in seconds
   // From when until when a text or picture is on screen, in finished seconds.
   const span = (e, T) => e.when === 'start' ? [0, Math.min(5, T)] : e.when === 'end' ? [Math.max(0, T - 5), T] : e.when === 'here' ? [e.t, Math.min(e.t + (e.len || 5), T)] : [0, T + 1];
@@ -73,9 +73,14 @@
   // A repair of sound: what the user switched on. Work saved by older versions knew only clean and even.
   // ear: what Lyra measured in each file (see hear in engine.js): nf, bn: its own noise; hum: 50 or 60; side: the only ear with sound.
   const FIXES = ['noise', 'wind', 'hum', 'clicks', 'burst', 'clear', 'even', 'side'];
-  function repair(edits, extra) { const e = { ...last(edits, 'better') }; if (e.clean) { e.noise ??= 2; e.wind ??= true; } if (extra) for (const k of FIXES) e[k] = Math.max(+e[k] || 0, +extra[k] || 0); return { ...e, ear: { ...e.ear, ...extra?.ear } }; }
+  const DONE = ['noise', 'hum', 'clicks', 'side', 'burst']; // a repaired tape no longer has these
+  function repair(edits, extra) { const e = { ...last(edits, 'better') }; if (e.clean) { e.noise ??= 2; e.wind ??= true; } if (extra) for (const k of FIXES) e[k] = Math.max(+e[k] || 0, +extra[k] || 0); if (tape(edits)) for (const k of DONE) delete e[k]; return { ...e, ear: { ...e.ear, ...extra?.ear } }; }
   // What has to be done to the sound of one file. null: nothing. The first group depends on the file, the second on the whole film.
   function fixFile(r, id) { const m = r.ear?.[id] || {}, f = { noise: +r.noise || 0, nf: m.nf, bn: m.bn, wind: !!r.wind, hum: r.hum ? m.hum || 50 : 0, clicks: !!r.clicks, burst: !!r.burst, side: r.side ? m.side || '' : '', shift: r.shift || 0 }; return f.noise || f.wind || f.hum || f.clicks || f.burst || f.side || f.shift ? f : null; }
+  // An old tape: what is repaired in every file before anything else. Speed is a tool of its own.
+  const TAPE = ['noise', 'gaps', 'clicks', 'hum', 'treble', 'wobble', 'level'];
+  function tape(edits) { const e = last(edits, 'tape'); return e && (TAPE.some(k => e[k]) || (e.pace && e.pace !== 1)) ? Object.fromEntries(TAPE.map(k => [k, +e[k] || 0])) : null; }
+  const tapeAdvice = t => !t ? {} : { noise: t.hiss ? 2 : 0, gaps: t.holes > 0, clicks: t.clicks > 3, hum: !!t.hum, treble: t.tape && t.dull > 1.8, wobble: t.wobble > .12, level: t.faint };
   // Which repairs would really help, from what was heard in the files. Never anything that could spoil music.
   function advise(ears) { const any = f => ears.some(f), l = ears.filter(Boolean); return { noise: any(m => m?.noisy) ? 2 : 0, wind: any(m => m?.windy), hum: any(m => m?.hum), burst: any(m => m?.burst), side: any(m => m?.side), clear: any(m => m?.dull), even: any(m => m?.faint || m?.uneven) || (l.length > 1 && Math.max(...l.map(m => m.loud)) - Math.min(...l.map(m => m.loud)) > 7), clicks: false }; }
   // Volume of one piece: the film's own level (vol.each, by clip) and the parts that were made silent, quieter, louder or covered by a beep.
@@ -105,5 +110,5 @@
   const hush = (ls, t) => ls.reduce((g, l) => l.kind === 'voice' && l.e.duck ? Math.min(g, 1 - (1 - UNDER) * Math.min(1, Math.max(0, (Math.min(t - l.at, l.to - t) + SLIDE) / SLIDE))) : g, 1);
   const DUCK = { floor: .02, ratio: 8, attack: 30, release: 900 }; // music under speech
 
-  return { segs, drop, itemsOf, length, starts, moment, jointKey, finished, zoomAt, locate, slice, ranges, last, volume, speed, fadeTime, span, look, FILTERS, frame, shape, outSize, mail, fits, tiny, blocks, even, mod, TRANS, joints, FIXES, repair, fixFile, advise, BIT, RAMP, clipOf, ownLevel, bitsOf, bitLevel, beepLevel, placed, tone, layers, swell, filmLevel, UNDER, SLIDE, hush, DUCK };
+  return { segs, drop, itemsOf, length, starts, moment, jointKey, finished, zoomAt, locate, slice, ranges, last, volume, speed, fadeTime, span, look, FILTERS, frame, shape, outSize, mail, fits, tiny, blocks, even, mod, TRANS, joints, FIXES, repair, fixFile, advise, TAPE, DONE, tape, tapeAdvice, BIT, RAMP, clipOf, ownLevel, bitsOf, bitLevel, beepLevel, placed, tone, layers, swell, filmLevel, UNDER, SLIDE, hush, DUCK };
 });

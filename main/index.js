@@ -16,6 +16,7 @@ const KIND = { video: /\.(mp4|mov|m4v|avi|mkv|wmv|webm|mpe?g|3gp|3g2|mts|m2ts|ts
 const kindOf = f => Object.keys(KIND).find(k => KIND[k].test(f));
 let win, saving = null, preparing = new Map(), mending = new Map(), pending = null;
 const infos = new Map(), tokens = new Map(), names = new Map(), made = new Set();
+const tell = (file, what) => { let was = 0; return p => { if (p - was < .01 && p < 1) return; was = p; send('tape', { file, what, p }); }; };
 const send = (name, data) => { if (win && !win.isDestroyed()) win.webContents.send('lyra:' + name, data); };
 const log = e => fsp.appendFile(home('jurnal.txt'), `${new Date().toISOString()} ${e?.code || ''} ${e?.detail || e?.stack || e}\n`).catch(() => {});
 process.on('uncaughtException', log); process.on('unhandledRejection', log);
@@ -82,8 +83,9 @@ const API = {
   voice: async bytes => { const f = home('voci', `Vocea mea ${new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-')}.webm`); await fsp.mkdir(path.dirname(f), { recursive: true }); await fsp.writeFile(f, Buffer.from(bytes)); return f; },
   listen: async job => { const f = home('tutorial', crypto.randomUUID() + '.mp3'); await E.listen({ ...job, media: mediaOf(job) }, f); return link(f); },
   hear: file => limited(() => E.hear(info(file))),
+  tapeCheck: file => E.tapeCheck(info(file), { onProgress: tell(file, 'listen') }),
   // The repaired sound of a whole file. A new wish for the same file stops the old one.
-  ear: async (file, how) => { mending.get(file)?.abort(); const c = new AbortController(); mending.set(file, c); try { return link(await limited(() => E.earCopy(info(file), how, home('copii'), c.signal))); } finally { if (mending.get(file) === c) mending.delete(file); } },
+  ear: async (file, how) => { mending.get(file)?.abort(); const c = new AbortController(); mending.set(file, c); try { return link(await limited(() => E.earCopy(info(file), how, home('copii'), c.signal, tell(file, 'ear')))); } finally { if (mending.get(file) === c) mending.delete(file); } },
   twin: async job => { const t = await E.twin({ ...job, media: mediaOf(job) }, home('tutorial')); return { waves: t.waves, urls: t.files.map(link) }; },
   cleanVoice: async file => { const f = file.replace(/\.\w+$/, ' (curat).flac'); return E.cleanVoice(info(file), f); },
   theme: dark => { nativeTheme.themeSource = dark ? 'dark' : 'light'; win.setBackgroundColor(dark ? '#16191D' : '#ECEEF0'); },
@@ -122,5 +124,5 @@ app.whenReady().then(() => {
   // Lyra never uses the internet: everything that is not part of the app is refused.
   session.defaultSession.webRequest.onBeforeRequest((d, cb) => cb({ cancel: !/^(lyra|devtools|data|blob):/.test(d.url) }));
   session.defaultSession.setPermissionRequestHandler((_w, p, cb, d) => cb(p === 'media' && !d.mediaTypes?.includes('video'))); session.defaultSession.setPermissionCheckHandler((_w, p) => p === 'media'); // the microphone, only for recording a voice
-  arrive(fromArgs(process.argv)); tidy(); E.sweep(); createWindow(); setTimeout(() => E.findChip().catch(() => {}), 8000);
+  E.setStore(home('copii')); arrive(fromArgs(process.argv)); tidy(); E.sweep(); createWindow(); setTimeout(() => E.findChip().catch(() => {}), 8000);
 });

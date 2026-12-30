@@ -14,7 +14,7 @@ const Save = {
   async where(v) { if (v === 'other') { const p = await lyra.call('pickFolder').catch(() => null); if (!p) return; DEST.other = p; } DEST.id = v; if (S.screen === 'save') { render(); this.names(); } },
   /* Lyra looks at the film and offers only what would really help. The choice belongs to this one save; the project never changes. */
   ask(kind) {
-    Player.stop(); const pictureless = kind === 'audio' || kind === 'wav', sounds = kind !== 'silent' && hasSound() && !Model.last(W().edits, 'better'), keys = [...(pictureless ? [] : pieces().every(s => MEDIA[s.id].kind === 'photo') ? ['sharp'] : ['sharp', 'denoise', 'blocks']), ...(sounds ? ['sound'] : [])]; if (!keys.length) return startSave(kind);
+    Player.stop(); const pictureless = kind === 'audio' || kind === 'wav', sounds = kind !== 'silent' && hasSound() && !Model.last(W().edits, 'better') && !Model.tape(W().edits), keys = [...(pictureless ? [] : pieces().every(s => MEDIA[s.id].kind === 'photo') ? ['sharp'] : ['sharp', 'denoise', 'blocks']), ...(sounds ? ['sound'] : [])]; if (!keys.length) return startSave(kind);
     const A = S.ask = { kind, keys, on: {}, advice: null, half: 50, t: clamp(Player.t > .5 ? Player.t : total() * .35, 0, total() - .1), pics: null, from: S.screen }; this.draw(); emit('improve');
     lyra.call('check', { file: S.file, edits: W().edits }).then(r => { if (S.ask !== A) return; A.advice = r.advice; A.grain = r.grain; A.ears = r.ears; A.fix = r.fix; for (const k of keys) A.on[k] = A.touched ? A.on[k] : !!r.advice[k]; this.draw(); this.pictures(); }, () => { if (S.ask === A) { A.advice = {}; this.draw(); } });
   },

@@ -1,7 +1,7 @@
 {
   "name": "lyra-editor-video",
   "productName": "Lyra",
-  "version": "2.5.0",
+  "version": "2.7.0",
   "description": "Editor video și audio gratuit, foarte ușor de folosit, în limba română.",
   "author": "Lyra",
   "license": "GPL-2.0-only",
@@ -14,7 +14,7 @@
     "start": "electron .",
     "assets": "electron scripts/make-assets.js",
     "guide": "node scripts/make-guide.js Ghid-Lyra.html",
-    "test": "node --test test/engine.test.js test/sound.test.js",
+    "test": "node --test test/engine.test.js test/sound.test.js test/tape.test.js",
     "test:app": "node --test --test-concurrency=2 test/main.test.js test/tools.test.js test/looks.test.js test/help.test.js test/sounds.test.js",
     "dist": "electron-builder --win nsis --x64 --publish never"
   },
