@@ -308,6 +308,16 @@ Pui ceva peste filmare.
 ! Pentru mai multe texte, folosește unealta de mai multe ori.
 ? Textul nu se vede bine: alege „Pe fond alb”. Se citește pe orice imagine.
 
+## Scrie sub poze | tool-names | nume ani legenda fiecare poza album explicatie cine sub
+Când filmul e făcut din mai multe poze sau filmări și vrei câte un text la fiecare.
+1. La „Adaugă”, apasă „Scrie sub poze”. Apare lista, cu o căsuță lângă fiecare poză.
+2. Scrie un nume, un loc sau un an, de exemplu „Mama, 1974”. În stânga vezi chiar poza aceea.
+3. Apasă Enter ca să treci la următoarea. Unde nu scrii nimic, nu apare nimic.
+4. Apasă „Gata”.
+- Textul apare doar cât se vede poza lui. La filmări stă cinci secunde, sau „Tot timpul”, dacă alegi așa la „Mai multe opțiuni”.
+- Tot acolo alegi locul, mărimea și culoarea, aceleași pentru toate.
+! Schimbi ordinea pozelor? Fiecare text rămâne la poza lui.
+
 ## Pune o imagine | tool-logo | sigla logo poza colt peste
 1. La „Adaugă”, apasă „Pune o imagine”, apoi „Alege imaginea”.
 2. Trage imaginea unde vrei și alege mărimea.
@@ -335,6 +345,17 @@ Nu trebuie să știi ce are filmarea. Lyra o ascultă și îți spune.
 ! Dacă Lyra spune că sunetul e deja bun, lasă-l așa.
 ? Vocea sună ca printr-o țeavă: ai ales prea mult. La „Fără zgomot de fond”, alege „Puțin”.
 
+## Pocnitori, scârțâieli, căderi de microfon | mend-clicks | pocnituri paraituri scartaie tiuie microfon cazut lovit intrerupe taie
+Sunt accidente scurte, împrăștiate prin filmare. Lyra le caută peste tot, nu doar la început.
+1. La „Sunet”, apasă „Îmbunătățește sunetul” și așteaptă până ascultă.
+2. Dacă a găsit ceva, reparația potrivită e deja pornită, iar „Înainte” și „După” se aud chiar dintr-un loc cu defect.
+3. Nu a găsit, dar tu auzi? Apasă „Alte reparații” și pornește-o tu.
+- Merg cel mai bine: ticurile și pocniturile, scârțâitul subțire, sunetul care scade brusc și revine.
+- Merg doar în parte: un microfon frecat de haine, trosnetul unui scaun, un cuvânt tăiat.
+- O filmare mai lungă de douăzeci de minute e ascultată pe sărite, dar reparată toată.
+! Ce a acoperit lovitura nu se mai poate afla. Lyra pune în loc ce se potrivește cel mai bine cu sunetul din jur.
+? La o filmare cu vioară, fluier sau tobe, ascultă „Înainte” și „După”. Dacă lipsește ceva din muzică, oprește reparația.
+
 ## Ce face fiecare reparație | fixes | zgomot vant bazait pocnituri spart ureche claritate egal
 Primele trei se văd mereu. Celelalte sunt la „Alte reparații”. Pentru casete vechi există o unealtă separată, „Repară o casetă veche”.
 - „Fără zgomot de fond”: scoate fâșâitul, ventilatorul, traficul. Lyra măsoară chiar zgomotul din filmarea ta. Alegi „Puțin”, „Potrivit” sau „Mult”.
@@ -342,7 +363,9 @@ Primele trei se văd mereu. Celelalte sunt la „Alte reparații”. Pentru case
 - „Volum egal”: ce e încet se aude mai bine, iar ce e tare nu mai sperie.
 - „Fără vânt”: scoate bubuitul făcut de vânt în microfon.
 - „Fără bâzâit electric”: scoate sunetul gros și continuu făcut de curent.
-- „Fără pocnituri”: pentru pocnituri scurte, ca la discurile vechi.
+- „Fără pocnitori”: scoate ticurile, pârâitul și pocniturile groase, și reface sunetul din locul lor.
+- „Fără scârțâieli”: scoate sunetele subțiri care alunecă, de la o ușă, o roată sau bandă.
+- „Fără căderi de microfon”: micșorează lovitura când microfonul e atins sau cade, leagă sunetul tăiat o clipă și îl ridică unde scade brusc.
 - „Repară sunetul spart”: când a fost prea tare la filmare și hârâie, de exemplu la un concert.
 - „Sunet în ambele urechi”: când se aude doar într-o parte.
 ! Nu porni „Fără zgomot de fond” și „Fără vânt” la o melodie. Pot scoate și părți din muzică.
@@ -461,10 +484,15 @@ Ai nevoie de un casetofon care merge și de un cablu cu două mufe mici, ca la c
 2. Derulează caseta până la capăt și înapoi, ca banda să se întindă.
 3. Leagă ieșirea de căști a casetofonului la intrarea de microfon a calculatorului.
 4. Pune volumul casetofonului pe la jumătate.
-5. Pe calculator, deschide programul „Recorder” sau „Înregistrare sunet” din Windows și apasă pe înregistrare.
-6. Pornește caseta și las-o să meargă până la capăt. Apoi oprește înregistrarea.
-7. Deschide fișierul în Lyra.
-! Ascultă primele secunde înainte să copiezi toată caseta. Dacă hârâie, dă casetofonul mai încet.
+5. În Lyra, pe prima pagină, apasă „Înregistrează o casetă” și pornește caseta.
+6. Uită-te la bară. Când scrie „Se aude bine”, dă caseta la început.
+7. Apasă „Înregistrează”, apoi pornește caseta. Lyra se oprește singură când se termină.
+8. Apasă „Repară caseta”. Dacă vrei și partea a doua, apasă întâi „Înregistrează și partea cealaltă”.
+- Bara se face roșie: dă casetofonul mai încet. Ce hârâie acum hârâie și după reparație.
+- Scrie „Se aude prea încet”: dă-l mai tare, puțin câte puțin.
+- „Ascult și eu”: auzi caseta și în boxele calculatorului.
+- Înregistrările rămân în „Muzică”, în folderul „Lyra”. Nouăzeci de minute ocupă cam 600 MB.
+! Lyra scrie sunetul pe disc în timp ce înregistrează. Dacă se închide calculatorul, partea de până atunci rămâne.
 ? Calculatorul nu are intrare de microfon: cere la magazin o placă de sunet pe USB. Costă puțin.
 ? Nu mai ai casetofon: multe ateliere foto copiază casete audio și video pe un stick.
 
@@ -477,7 +505,7 @@ Lyra ascultă toată caseta, nu doar începutul. Așa află exact cum sună fâ�
 5. Apasă „Ascultă alt loc” și compară din nou. Lyra te duce întâi la locurile cele mai stricate.
 6. Apasă „Gata”. Cât scrie „Repar caseta…”, se aude încă varianta veche.
 7. Salvează ca de obicei.
-! O casetă de o oră și jumătate se ascultă și se repară în câteva minute. Pe un calculator vechi durează mai mult. Poți face altceva între timp.
+! O casetă de o oră și jumătate se ascultă și se repară în cam zece minute. Pe un calculator vechi durează mai mult. Poți face altceva între timp.
 ? Lyra spune că nu aude stricăciuni de casetă: folosește „Îmbunătățește sunetul”. Acolo sunt reparațiile pentru filmări obișnuite.
 
 ## Fâșâitul | tape-noise | fasait susur constant tot timpul zgomot fond
@@ -501,6 +529,8 @@ Unde banda s-a depărtat de casetofon, slăbește și fâșâitul. Așa găseșt
 ## Pocnituri, bâzâit, tremurat, volum | more | pocnituri paraituri bazait tremura volum incet
 Sunt la „Alte reparații”. Dacă Lyra aude una dintre ele, o aduce sus și scrie lângă ea „recomandat”.
 - „Fără pocnituri și pârâituri”: scoate loviturile scurte și umple locul lor.
+- „Fără scârțâieli”: scoate sunetul subțire făcut de bandă sau de casetofon.
+- „Fără căderi de microfon”: pentru un microfon lovit în timpul înregistrării.
 - „Fără bâzâit”: scoate tonul gros al casetofonului. Vocile groase rămân întregi.
 - „Fără tremurat”: îndreaptă muzica ce se leagănă regulat. La voci se aude rar.
 - „Volum potrivit”: aduce o casetă înregistrată prea încet la un volum normal.
@@ -539,8 +569,9 @@ Situații din viață, de la început până la sfârșit. Caută-o pe a ta și 
 2. Pe prima pagină, apasă „Film din poze”.
 3. Apasă pe poze în ordinea dorită, apoi „Adaugă”.
 4. Apasă „Aleg o melodie” și alege una. Pozele se potrivesc după lungimea ei.
-5. Pune un „Ecran cu titlu”: „La mulți ani, mamă!”.
-6. Uită-te la film, apoi salvează.
+5. Apasă „Scrie sub poze” și scrie cine e în fiecare și din ce an.
+6. Pune un „Ecran cu titlu”: „La mulți ani, mamă!”.
+7. Uită-te la film, apoi salvează.
 ! O poză stă prea puțin? O schimbi din „Lista de filmări”, cu plus.
 
 ## Trimit filmarea nepoților, pe WhatsApp | c-small | whatsapp nepoti trimit telefon mesaj
@@ -691,8 +722,9 @@ Depinde de cât de lungă e filmarea și de cât de nou e calculatorul. Lyra î�
 Nu trebuie să termini azi. Lyra păstrează singură tot ce faci, după fiecare pas.
 1. Închide aplicația când vrei.
 2. Data viitoare, apasă „Da, continuă”.
-3. Sau alege lucrarea din „Lucrări recente”, pe prima pagină.
-! Nu muta, nu redenumi și nu șterge filmările originale până nu ai terminat. Lyra are nevoie de ele.
+3. Sau alege lucrarea din „Lucrări recente”, pe prima pagină. Dacă ai multe, apasă „Toate lucrările”.
+- Ai mutat sau ai redenumit filmarea? Lyra o caută singură și continui de unde ai rămas.
+! Nu șterge filmările originale până nu ai terminat. Lyra are nevoie de ele.
 
 # Când ceva nu merge | repar
 Caută ce vezi pe ecran sau ce ți se întâmplă.
@@ -712,10 +744,11 @@ De obicei fișierul a fost copiat doar pe jumătate.
 ? Nu merge nici pe telefon: filmarea este stricată. Lyra nu o poate repara.
 
 ## „Nu mai găsesc fișierul” | folder | lipseste mutat sters redenumit stick
-Filmarea a fost mutată, redenumită sau era pe un stick scos.
-1. Pune fișierul înapoi unde era, cu același nume. Sau conectează stickul.
-2. Deschide din nou lucrarea.
-! Dacă lipsește doar una dintre mai multe filmări, Lyra o scoate și păstrează restul.
+Lyra a căutat deja filmarea în folderele tale și pe stickuri, și nu a găsit-o. Lucrarea ta e neatinsă.
+- Era pe un stick: pune-l în calculator și apasă „Mai caută o dată”.
+- Știi unde e: apasă „Îți arăt eu unde e” și alege-o.
+- Ai șters-o: dacă lucrarea are mai multe filmări, apasă „Continuă fără el”. Lucrarea întreagă rămâne în listă, pentru orice eventualitate.
+! Dacă ai șters filmarea de curând, uită-te în Coșul de reciclare și pune-o la loc.
 
 ## „Nu mai e loc pe calculator” | where | loc plin disc spatiu memorie
 1. Golește Coșul de reciclare de pe Desktop.
@@ -840,7 +873,8 @@ Nu ai nevoie de ele, dar te pot ajuta.
 - Filmări alese deodată: 1000. Într-un film pot fi și mai multe, dacă le adaugi pe rând.
 - Intervale lipite dintr-o listă: 500.
 - Un film din foarte multe bucăți se salvează mai încet și are nevoie de loc liber pe calculator cât lucrează.
-- Text peste imagine: 200 de litere. Titlu: 120.
+- Text peste imagine: 200 de litere. Titlu sau text sub o poză: 120.
+- Lucrări păstrate în listă: 300.
 - O poză sau un titlu stă între 1 și 60 de secunde.
 - Volum: până la de două ori mai tare. Pentru o singură filmare din mai multe, de patru ori.
 - Sunete adăugate și înregistrări cu vocea ta: oricâte.
@@ -852,7 +886,7 @@ Nu ai nevoie de ele, dar te pot ajuta.
 - Lyra nu folosește deloc internetul. Nimic nu pleacă de pe calculatorul tău.
 - Nu cere cont, parolă sau adresă de email.
 - Nu are reclame și nu costă nimic.
-- Folosește microfonul doar când apeși „Începe înregistrarea”.
+- Folosește microfonul doar când apeși „Începe înregistrarea” sau „Înregistrează o casetă”.
 - Codul programului e public, sub licența GPL-2.0. Oricine îl poate verifica.
 
 ## Instalare, actualizare, dezinstalare | ok | instalez actualizez sterg dezinstalez versiune

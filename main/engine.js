@@ -57,7 +57,7 @@ async function probe(file, signal, { photos = false } = {}) {
 // A photo joined to a video stays on screen for five seconds.
 async function probePhoto(file, v) {
   const turn = Math.round(num(v?.side_data_list?.find(s => s.rotation != null)?.rotation)); let w = v?.width, h = v?.height; if (!w || !h) throw new LyraError('damaged'); if (Math.abs(turn) % 180 === 90) [w, h] = [h, w];
-  const i = { id: file, name: path.basename(file, path.extname(file)), ext: path.extname(file).slice(1).toLowerCase(), dur: 5, kind: 'photo', hasAudio: false, w, h, fps: 30, matrix: 'bt601', native: false };
+  const i = { id: file, name: path.basename(file, path.extname(file)), ext: path.extname(file).slice(1).toLowerCase(), dur: 5, kind: 'photo', size: (await fsp.stat(file)).size, hasAudio: false, w, h, fps: 30, matrix: 'bt601', native: false };
   i.poster = await still(i, 0).catch(e => { throw new LyraError('damaged', e.detail); }); if (!i.poster) throw new LyraError('damaged'); return i;
 }
 // Files the preview can play as they are. Anything else gets a temporary light copy.
@@ -122,13 +122,13 @@ async function silences(i, min = 1) {
 async function listen(job, file) { job = await withTapes(job, { part: job.part }); const script = file + '.txt', c = command({ kind: 'audio', ...job }, file); try { await fsp.mkdir(path.dirname(file), { recursive: true }); await fsp.writeFile(script, c.graph); await ffmpeg(['-v', 'error', ...c.input, '-/filter_complex', script, ...c.args]); return file; } finally { await fsp.rm(script, { force: true }); } }
 
 /* ---------- old tapes ---------- */
-const Tape = require('./restore.js')({ exe: x => path.join(bin, x + '.exe'), running, wide: i => wide(i), LyraError });
+const Tape = require('./restore.js')({ exe: x => path.join(bin, x + '.exe'), running, wide: i => wide(i), LyraError }), Recorder = require('./record.js')({ exe: x => path.join(bin, x + '.exe'), running, LyraError });
 // What is wrong with this tape, in a few numbers for the screen. where: moments with damage, to listen to.
 async function tapeCheck(i, o) { if (!i.hasAudio) return null; const s = await Tape.scan(i, o); return s && T_SAYS(s); }
-const T_SAYS = s => ({ hiss: s.hiss > -72 ? s.voice - s.hiss < 22 ? 3 : s.voice - s.hiss < 34 ? 2 : 1 : 0, steady: s.steady < 4, hum: s.hum ? s.hum.f : 0, holes: s.holes, minute: s.holes / Math.max(1, s.sec / 60), clicks: s.clicks, dull: s.dull, wobble: Math.round(s.shake * 1e4) / 100, side: s.one != null, crooked: !!s.tilt, mono: s.mono, faint: s.voice < -26, where: s.where, tape: s.tape });
+const T_SAYS = s => ({ hiss: s.hiss > -72 ? s.voice - s.hiss < 22 ? 3 : s.voice - s.hiss < 34 ? 2 : 1 : 0, steady: s.steady < 4, hum: s.hum ? s.hum.f : 0, holes: s.holes, minute: s.holes / Math.max(1, s.sec / 60), clicks: s.clicks, dull: s.dull, ...(s.faults ? { squeaks: s.faults.squeaks, thumps: s.faults.thumps, drops: s.faults.drops, ticks: s.faults.ticks, sec: s.sec } : {}), wobble: Math.round(s.shake * 1e4) / 100, side: s.one != null, crooked: !!s.tilt, mono: s.mono, faint: s.voice < -26, where: s.where, tape: s.tape });
 // Every file of the job gets its repaired copy (or only the part that will be heard), and command() reads from it.
 async function withTapes(job, { signal, onProgress, part } = {}) {
-  const how = Model.tape(job.edits); if (!how) return job; const list = part ? Model.slice(pieces(job), part[0], part[1]) : pieces(job), ids = [...new Set(list.map(s => s.id))].filter(id => job.media[id].hasAudio), media = { ...job.media }, sum = ids.reduce((n, id) => n + media[id].dur, 0) || 1; let done = 0;
+  const how = Model.deep(job.edits, job.improve?.sound); if (!how) return job; const list = part ? Model.slice(pieces(job), part[0], part[1]) : pieces(job), ids = [...new Set(list.map(s => s.id))].filter(id => job.media[id].hasAudio), media = { ...job.media }, sum = ids.reduce((n, id) => n + media[id].dur, 0) || 1; let done = 0;
   for (const id of ids) { const mine = list.filter(s => s.id === id), cut = part && [Math.min(...mine.map(s => s.a)) - 3.2, Math.max(...mine.map(s => s.b)) + 3.2]; media[id] = { ...media[id], tape: await Tape.tape(media[id], how, store, { signal, part: cut && cut[1] - cut[0] < 120 ? cut : null, onProgress: p => onProgress?.((done + p * media[id].dur) / sum) }) }; done += media[id].dur; } return { ...job, media };
 }
 // The whole sound of one file, repaired, for the preview: it plays in place of the original.
@@ -181,7 +181,7 @@ const wide = i => (i?.ch === 1 ? 'pan=stereo|c0=c0|c1=c0,' : '') + HUM;
 const eval2 = f => { const [a, b] = f.split('/'); return a / b; };
 // Films with many pieces. FFmpeg opens every piece of one command at the same time, so memory and time grow with their number.
 // Past MANY pieces the film is made in batches of BATCH, each a nearly lossless file, and the last command reads them as one film.
-const MANY = 40, BATCH = 12, WHOLE = ['speed', 'hide', 'text', 'logo', 'card', 'fade', 'music', 'voice', 'sfx', 'tone']; // WHOLE: edits that belong to the film, not to a piece (volume and repairs have both sides)
+const MANY = 40, BATCH = 12, WHOLE = ['speed', 'hide', 'text', 'logo', 'names', 'card', 'fade', 'music', 'voice', 'sfx', 'tone']; // WHOLE: edits that belong to the film, not to a piece (volume and repairs have both sides)
 const MID = ['libx264', '-preset', 'superfast', '-crf', '15'];
 // Batches begin at a plain cut. Where every joint is a transition, a piece is divided in its still middle, between its two transitions.
 function batches(list, joints, fps) {
@@ -195,7 +195,7 @@ function batches(list, joints, fps) {
 }
 // Turns the edit list into FFmpeg arguments. Pure: no disk, no processes, so every combination can be tested.
 // improve: { sharp, denoise: true or the measured grain, blocks, sound } gentle repairs of quality. They never touch colours, framing or content.
-// overlays: [{ png, from, to }] are texts and pictures drawn by the screen at the finished size, so they look exactly like the preview.
+// overlays: [{ png, from, to }] or [{ list, track: [{ png, from, to }] }], one picture after another from a list, are texts and pictures drawn by the screen at the finished size, so they look exactly like the preview.
 // still: a moment (before speed) to save as a photo.   part: [from, to] saves only that stretch, for a quick listen.
 function command({ file, media, edits, kind, overlays = [], still: moment, part, improve = {}, codec = SAFE, batch, ready }, out) {
   const photo = kind === 'photo', all = Model.segs(file, media, edits), whole = Model.finished(file, media, edits), sec = n => n.toFixed(batch ? 6 : 4); let list = all; // batches must meet exactly, to the frame
@@ -230,7 +230,7 @@ function command({ file, media, edits, kind, overlays = [], still: moment, part,
     else if (list.length > 1) { from = ''; then(`${each('v')}concat=n=${list.length}:v=1:a=0`); }
     if (x !== 1) then(`setpts=PTS/${x},fps=${fps}`);
     for (const e of edits) if (e.k === 'hide') { const b = Model.blocks(e, size.w, size.h), i = n++; graph.push(`${from}split[h${i}][k${i}]`, `[k${i}]crop=${b.w}:${b.h}:${b.x}:${b.y},scale=${b.nx}:${b.ny}:flags=area,scale=${b.w}:${b.h}:flags=neighbor[m${i}]`); from = `[h${i}]`; then(`overlay=${b.x}:${b.y}`, `[m${i}]`); }
-    for (const o of overlays) { if (photo && !(moment / x >= o.from && moment / x < o.to)) continue; input.push('-i', o.png); then(`overlay=0:0${photo || (o.from <= 0 && o.to >= total) ? '' : `:enable='gte(t,${sec(o.from)})*lt(t,${sec(o.to)})'`}`, `[${next++}:v]`); }
+    for (const o of overlays) { if (o.track) { const at = photo && o.track.find(e => moment / x >= e.from && moment / x < e.to); if (photo && !at) continue; input.push(...(photo ? ['-i', at.png] : ['-f', 'concat', '-safe', '0', '-i', o.list])); then('overlay=0:0', `[${next++}:v]`); continue; } if (photo && !(moment / x >= o.from && moment / x < o.to)) continue; input.push('-i', o.png); then(`overlay=0:0${photo || (o.from <= 0 && o.to >= total) ? '' : `:enable='gte(t,${sec(o.from)})*lt(t,${sec(o.to)})'`}`, `[${next++}:v]`); }
     const fade = photo ? 0 : Model.fadeTime(edits, total); if (fade) then(`fade=t=in:st=0:d=${sec(fade)},fade=t=out:st=${sec(total - fade)}:d=${sec(fade)}`);
     graph.push(`${from}${photo ? 'scale=out_color_matrix=bt601:out_range=pc,format=yuvj420p' : 'format=yuv420p'}[V]`);
   }
@@ -246,7 +246,7 @@ function command({ file, media, edits, kind, overlays = [], still: moment, part,
       graph.push(pipe([`[${next++}:a:0]aresample=48000:async=1:first_pts=0`, wide(media[l.id]), `volume=${l.v.toFixed(2)}`, 'apad', `atrim=duration=${sec(long)}`, l.soft && `afade=t=in:d=${l.soft}`, l.end && `afade=t=out:st=${sec(long - l.end)}:d=${sec(l.end)}`, at && `adelay=${at}:all=1`, 'apad', `atrim=duration=${sec(total)}`, l.kind !== 'voice' && pipe(soft)]) + (d < 0 ? `[t${i}]` : `[u${i}]`)); tracks.push(`[t${i}]`);
       if (d >= 0) graph.push(`[u${i}][key${ducks.length > 1 ? d : ''}]sidechaincompress=threshold=${D.floor}:ratio=${D.ratio}:attack=${D.attack}:release=${D.release}[t${i}]`);
     });
-    const touched = v > 1 || tracks.length > 1 || over.length || tone || Model.tape(edits) || Object.keys(mend).some(k => Model.FIXES.includes(k) && mend[k]) || Object.values(Model.last(edits, 'vol')?.each || {}).some(n => n > 100) || Model.last(edits, 'bit')?.ranges.some(r => r.m === 'high');
+    const touched = v > 1 || tracks.length > 1 || over.length || tone || Model.deep(edits) || Object.keys(mend).some(k => Model.FIXES.includes(k) && mend[k]) || Object.values(Model.last(edits, 'vol')?.each || {}).some(n => n > 100) || Model.last(edits, 'bit')?.ranges.some(r => r.m === 'high');
     graph.push(`${tracks.join('')}${tracks.length > 1 ? `amix=inputs=${tracks.length}:duration=first:normalize=0,` : ''}${touched && !batch ? 'alimiter=limit=0.95:level=false:latency=1,' : ''}${fade ? `afade=t=in:d=${sec(fade)},afade=t=out:st=${sec(total - fade)}:d=${sec(fade)},` : ''}aresample=48000[A]`);
   }
   const args = batch ? [...(picture ? ['-map', '[V]', '-c:v', ...MID, '-g', '30', '-pix_fmt', 'yuv420p', ...label(size.h)] : []), ...(sound ? ['-map', '[A]', '-c:a', 'flac'] : []), '-t', sec(total), '-map_metadata', '-1', '-map_chapters', '-1', '-progress', 'pipe:1', '-f', 'matroska', out] : photo ? ['-map', '[V]', '-frames:v', '1', '-c:v', 'mjpeg', '-pix_fmt', 'yuvj420p', '-q:v', '2', '-f', 'image2', '-update', '1', out] : [...(picture ? ['-map', '[V]', '-c:v', ...(kind === 'mail' ? (v => ['libx264', '-preset', 'veryfast', '-crf', '25', '-maxrate', v + 'k', '-bufsize', v + 'k'])(Model.mail(total)?.kbps || 150) : kind === 'small' ? ['libx264', '-preset', 'veryfast', '-crf', '27'] : kind === 'max' && codec === SAFE ? ['libx264', '-preset', 'veryfast', '-crf', '18'] : codec), '-g', String(Math.round(2 * Math.max(10, main.fps || 30))), '-profile:v', 'high', '-pix_fmt', 'yuv420p', ...label(size.h)] : []),
@@ -286,13 +286,17 @@ async function sweep() { for (const f of await fsp.readdir(os.tmpdir()).catch(()
 async function save(job, dir, { onProgress, signal } = {}) {
   try { await fsp.mkdir(dir, { recursive: true }); } catch (e) { throw new LyraError('write', e.message); }
   for (const id of new Set([...Model.segs(job.file, job.media, job.edits).map(s => s.id), ...job.edits.filter(e => ['music', 'voice', 'sfx'].includes(e.k)).map(e => e.id)])) try { await fsp.access(id, fs.constants.R_OK); } catch { throw new LyraError('missing', id); }
-  job = await withEars(job, signal); let slow = 0; if (job.kind !== 'silent' && job.kind !== 'photo' && Model.tape(job.edits)) { slow = SOUND.includes(job.kind) || job.kind === 'both' ? .7 : .35; const say = onProgress, t0 = Date.now(); job = await withTapes(job, { signal, onProgress: p => { const s = (Date.now() - t0) / 1000; say?.(p * slow, p > .05 && s > 2 ? s / (p * slow) * (1 - p * slow) : null); } }); onProgress = (p, left) => say?.(slow + p * (1 - slow), left); }
+  job = await withEars(job, signal); let slow = 0; if (job.kind !== 'silent' && job.kind !== 'photo' && Model.deep(job.edits, job.improve?.sound)) { slow = SOUND.includes(job.kind) || job.kind === 'both' ? .7 : .35; const say = onProgress, t0 = Date.now(); job = await withTapes(job, { signal, onProgress: p => { const s = (Date.now() - t0) / 1000; say?.(p * slow, p > .05 && s > 2 ? s / (p * slow) * (1 - p * slow) : null); } }); onProgress = (p, left) => say?.(slow + p * (1 - slow), left); }
   const kinds = job.kind === 'both' ? ['audio', 'silent'] : [job.kind], cmds = kinds.map(k => command({ ...job, kind: k }, '')), need = cmds.reduce((n, c, i) => n + guessBytes(c, kinds[i], job.media[job.file].fps), 0) + 1e8;
   const big = job.kind !== 'photo' && pieces(job).length > MANY, mid = big ? cmds.reduce((n, c) => n + c.total * Model.speed(job.edits) * ((c.size ? c.size.w * c.size.h * 30 * .25 : 0) + 8e5) / 8, 0) : 0, same = path.parse(path.resolve(dir)).root.toLowerCase() === path.parse(path.resolve(os.tmpdir())).root.toLowerCase();
   for (const [d, want] of [[dir, need + (same ? mid : 0)], ...(mid && !same ? [[os.tmpdir(), mid + 1e8]] : [])]) try { const s = await fsp.statfs(d), free = s.bavail * s.bsize; if (free < want) throw new LyraError('space', JSON.stringify({ free, need: want })); } catch (e) { if (e.code === 'space') throw e; }
   const made = [], pngs = []; let home = null;
   try {
-    const overlays = []; for (const o of job.overlays || []) { const png = path.join(os.tmpdir(), `lyra-text-${process.pid}-${Date.now()}-${pngs.length}.png`); await fsp.writeFile(png, Buffer.from(o.data.split(',')[1], 'base64')); pngs.push(png); overlays.push({ png, from: o.from, to: o.to }); }
+    const overlays = [], stamp = `lyra-text-${process.pid}-${Date.now()}-`, png = async data => { const f = path.join(os.tmpdir(), stamp + pngs.length + '.png'); pngs.push(f); await fsp.writeFile(f, Buffer.from(data.split(',')[1], 'base64')); return f; };
+    for (const o of job.overlays || []) {
+      if (!o.track) { overlays.push({ png: await png(o.data), from: o.from, to: o.to }); continue; } const none = await png(o.none), track = []; for (const e of o.track) track.push({ png: await png(e.data), from: e.from, to: e.to });
+      const l = ['ffconcat version 1.0'], add = (f, d) => l.push(`file ${path.basename(f)}`, 'option framerate 1000', ...(d ? [`duration ${d.toFixed(3)}`] : [])); let at = 0; for (const e of track) { const a = Math.round(e.from * 1000) / 1000, b = Math.round(e.to * 1000) / 1000; if (a - at > .0005) add(none, a - at); if (b - a > .0005) add(e.png, b - a); at = b; } add(none); const list = path.join(os.tmpdir(), stamp + 'lista.txt'); pngs.push(list); await fsp.writeFile(list, l.join('\n') + '\n'); overlays.push({ list, track });
+    }
     for (const [i, kind] of kinds.entries()) {
       const tmp = path.join(dir, `.lyra-${crypto.randomUUID().slice(0, 8)}-${i}.${EXT[kind] || 'mp4'}`), script = path.join(os.tmpdir(), path.basename(tmp) + '.txt'), fast = ['video', 'silent', 'max'].includes(kind) && job.media[job.file].w >= 640 && await findChip(), t0 = Date.now(), tell = p => { const all = (i + p) / kinds.length, s = (Date.now() - t0) / 1000; onProgress?.(all, p > .02 && s > 1.5 ? s / p * (1 - p) + s / p * (kinds.length - 1 - i) : null); }; let ready;
       if (big) { home ||= await fsp.mkdtemp(path.join(os.tmpdir(), scratch)); ready = await inBatches({ ...job, kind }, home, { signal, onProgress: p => tell(p * .7) }); }
@@ -313,4 +317,6 @@ async function save(job, dir, { onProgress, signal } = {}) {
   } catch (e) { for (const f of made) await fsp.rm(f, { force: true }).catch(() => {}); if (e instanceof LyraError && e.code !== 'unknown') throw e; const d = e.detail || e.message; throw new LyraError(/No space left/i.test(d) ? 'space' : /Permission denied|EACCES|EPERM/i.test(d) ? 'write' : 'unknown', d); }
   finally { for (const p of pngs) await fsp.rm(p, { force: true }).catch(() => {}); if (home) await fsp.rm(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }).catch(() => {}); }
 }
-module.exports = { findChip, useChip: c => { chip = Promise.resolve(c); }, setBin, setStore, stopAll, tapeCheck, withTapes, probe, still, thumbs, peaks, check, compare, silences, listen, hear, earCopy, twin, cleanVoice, lightCopy, command, batches, sweep, save, freeName, ffmpeg, run, LyraError };
+// What Lyra hears: the usual faults in a few places, and accidents (ticks, knocks, squeaks, cuts) everywhere.
+async function hearAll(i, signal) { const [e, f] = await Promise.all([hear(i, signal), i.hasAudio ? Tape.faults(i, { signal }).catch(() => null) : null]); return e ? { ...e, faults: f } : e; }
+module.exports = { Recorder, hearAll, findChip, useChip: c => { chip = Promise.resolve(c); }, setBin, setStore, stopAll, tapeCheck, withTapes, probe, still, thumbs, peaks, check, compare, silences, listen, hear, earCopy, twin, cleanVoice, lightCopy, command, batches, sweep, save, freeName, ffmpeg, run, LyraError };

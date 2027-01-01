@@ -26,17 +26,20 @@ Ghidul complet, care se poate și tipări: [**Ghid-Lyra.html**](https://github.c
 
 - **The main job:** pick many videos at once, cut any number of parts out of all of them on one zoomable band, let Lyra measure and gently repair the quality (with a before and after picture), and save to the Desktop or anywhere else
 - **Videos:** reorder, 20 transitions with both sides moving, a different one at any joint, title screens, a film from photos and a song
+- **Nothing gets lost:** a film that was moved or renamed is looked for and put back into the work. All earlier work stays in one list
 - **Time:** cut parts, find silences, keep typed intervals such as 0:45-4:56 or 045-456, shorten, speed, fade in and out
 - **Picture:** crop, turn, mirror, light and colour (or one press that lights every film separately), 8 filters, shape for phone or TV, save a photo, up to 4K
-- **Add:** text, a picture or logo, dragged anywhere, hide a face or a number plate. Everything can be corrected later
+- **Add:** text, a name or a year under every photo from one list, a picture or logo, dragged anywhere, hide a face or a number plate. Everything can be corrected later
 - **Sound repaired in one press:** Lyra listens to every film, says what she heard and turns on what helps: background noise, wind, electric hum, clicks, distortion, dull or uneven voices, sound in one ear, sound out of step with the picture. Before and after can be switched while they play, and the repaired sound plays in the preview
+- **Accidents repaired:** pops and crackle, squeaks, a knocked microphone, sound that is cut off or sinks for a moment. Lyra looks for them in the whole film and plays the comparison from a damaged place
+- **Old tapes recorded:** connect the cassette player, and Lyra says whether the level is right, records straight to disk, stops at the end of the tape and opens the repair
 - **Old tapes restored:** Lyra listens to the whole cassette, measures its constant hiss and takes it away from start to end, also when several recordings with different hiss share one tape, fills the holes where the tape is worn, and repairs clicks, hum, lost treble, swaying music, a wrong speed and sound in one ear. Before, after and "what was taken away" can be heard anywhere on the tape
 - **Sound changed:** volume for every film or matched between them, single places silenced, softened, raised or covered by a beep, nine ready-made tones, low, middle and high tones, a deeper or thinner voice
 - **Sound added:** music that steps back when someone speaks, any number of extra sounds and voice recordings (with a countdown, a level meter and a cleaned voice), and sound saved apart as MP3 or WAV
 - **Buttons explained in moving pictures:** every control has a short looping demonstration, drawn with the user's own film. It shows in the tool list, beside any button after "Ce face?", in a gallery of all tools and in the help answers
 - **Few things at once:** a search box that understands everyday words, four common tools, five drawers, and rarely used options behind one button
-- **Complete guide:** 99 pages in 13 chapters, searchable in the app and written as one printable page by `npm run guide`
-- **Help:** 109 answers, step-by-step guiding on the real buttons, read aloud in Romanian, larger text
+- **Complete guide:** 101 pages in 13 chapters, searchable in the app and written as one printable page by `npm run guide`
+- **Help:** 117 answers, step-by-step guiding on the real buttons, read aloud in Romanian, larger text
 
 Light and dark mode. The original file is never changed, everything can be undone, work saves itself, and nothing is sent over the internet.
 
@@ -69,6 +72,10 @@ If `npm start` says Electron is missing, run `node node_modules/electron/install
 | `ui/sound.js` | The sound tools, the mixer of the preview and the recorder |
 | `main/ear.js` | Lyra's ears: measures what is wrong with a recording and writes the filters that repair it |
 | `main/tape.js`, `main/restore.js`, `main/tape-worker.js` | Old tapes: the calculations, the way from file to file, and the helper threads. The screen is in `ui/tape.js` |
+| `main/mend.js` | Pops, knocks, squeaks and cuts, in films and on tapes |
+| `main/record.js`, `ui/cassette.js`, `ui/recorder.js` | Recording a cassette: the file, the screen, and the part that gathers the sound |
+| `main/find.js`, `ui/lost.js` | Looking for moved films, and the list of all earlier work |
+| `ui/names.js` | Words under photos |
 | `main/engine.js` | Everything that talks to FFmpeg |
 | `main/index.js`, `main/preload.js` | Window, files, and the narrow bridge to the screens |
 
@@ -96,7 +103,36 @@ The tests wear clean speech and music like a cassette (`test/cassette.js`), repa
 | Two recordings on one tape, noise left just after the second begins | -40 dB | | -51 dB | -62 dB |
 | Holes counted, on twelve tapes | | | 167 of 167 | 167 of 167 |
 
-These are simulated tapes. Real ones vary more, and no real tape has been measured yet. A 90-minute cassette takes about five minutes on a computer with eight cores (estimated from a ten-minute one).
+These are simulated tapes. Real ones vary more, and no real tape has been measured yet. A 90-minute cassette takes about nine minutes on a computer with eight cores (estimated from a ten-minute one).
+
+2.8 takes the hiss away in two looks: the first result shows where voice and music are, and the second gives every tone its best share (Wiener). Music under hiss gains about 4 dB, speech only about half a decibel.
+
+## How accidents are repaired
+
+`main/mend.js` works before everything else, and first asks what is usual in this recording:
+
+- **Ticks and crackle** cannot be foretold from the samples before them, and strike alone, while a voice strikes again and again. The missing samples are calculated from both sides at once (least squares, Janssen).
+- **Pops and knocks** fill the lowest tones at once and fade quickly. Low sound is made up from both sides, higher sound is kept down to what is usual around it.
+- **Squeaks** are thin tones that stand far above everything around them and slide. Where instruments with many such tones play, nothing is touched.
+- **Cuts** of up to 130 milliseconds are joined. Where the sound sinks, the quiet noise behind the voice sinks by the same amount, and that says how much to give back.
+
+Measured on thirty-second sounds damaged on purpose, with random damage that was not used while the repair was built. The numbers are how much of the damage is left, in dB compared with before; less is better. "2.7" is the better of its two repairs for pops, the only ones it had.
+
+| | Speech, 2.7 → 2.8 | Music, 2.7 → 2.8 |
+|---|---|---|
+| Ticks, single and in bursts | -10.6 → -10.9 | -6.4 → -8.4 |
+| Crackle | -4.9 → -3.9 | 0.6 → -1.1 |
+| Low pops | -0.3 → -9.0 | -0.2 → -9.4 |
+| Knocked microphone | 0.0 → -9.9 | 0.0 → -9.7 |
+| Clothes rubbing on it | 0.0 → -3.7 | 0.0 → -2.9 |
+| Squeaks | 0.0 → -23.5 | 0.0 → -9.8 |
+| Creaks | -0.3 → -1.0 | -0.1 → -0.4 |
+| Sound cut off | 0.0 → -0.5 | 0.0 → -3.7 |
+| Sound sinking | 0.0 → -6.1 | 0.0 → -8.7 |
+
+Only crackle over speech is not better by this measure, though its tone is a little closer to the clean voice.
+
+Clean speech, drums, guitar, violin and piano pass through nearly untouched (the change is at least 33 dB below the sound), and none of them is reported as damaged. All of this is simulated. Creaks, clothes rubbing on a microphone and cut words are only partly repaired.
 
 The preview uses Web Audio and the export uses FFmpeg. The tests record the preview and compare it with the saved file in four bands: they agree within 1.5 dB.
 
